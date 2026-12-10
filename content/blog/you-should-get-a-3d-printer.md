@@ -27,12 +27,12 @@ printer; these kinds of things are just normal in the 3D printer market now.
 **AI is shockingly good at 3D modeling.** When I got my first 3D printer, there were basically two
 options for what to print. You could grab a model off of a website like
 [Thangs](https://thangs.com/) or [Thingiverse](https://www.thingiverse.com/) and print it as is.
-This _might_ be good, but often it wasn't quite what you were looking for. Alternatively, you could
-learn CAD and model things yourself. I happen to know CAD, so I did this a bit, but my casual CAD
-abilities made the design process slow and ruled out some advanced techniques that I just didn't
-know how to execute. Modern LLMs change this. They've gotten really good at 3D modeling, to the
-point where I think anyone with a clear vision of what they'd like to design could do it with the
-help of a frontier model.
+This _might_ work, but often it wasn't quite what you were looking for. Alternatively, you could
+learn CAD and model things yourself. I know some CAD, so I have tried this, but my limited CAD
+abilities made the design process slow and ruled out some advanced techniques that I didn't know how
+to execute. Modern LLMs change this. They've become extremely capable at 3D modeling, to the point
+where I think anyone with a clear vision of what they'd like to design could do it with the help of
+a frontier model.[^1]
 
 In the remainder of this post, I'll show off two things I've designed and printed over the last few
 weeks. I'll talk about my workflow, which now includes lots of iteration with Claude, and give some
@@ -51,8 +51,7 @@ purchased actually worked.
 
 I thought it should be possible to create a gadget that trims the filter paper using a small razor
 blade. I envisioned the razor blade sitting at the edge of a platform, which could then be rotated
-to trim off the edge.  I dumped all of my musings about this into Claude and asked it to design a
-solution.
+to trim off the edge. I wrote up my ideas and asked Claude to design a solution.
 
 The first generation was awful. It looked like it might technically work, but it included external
 parts that I'd have to buy other than the razor blades, and it looked like a mess. Perhaps worst of
@@ -63,15 +62,17 @@ all, the blade was entirely exposed when not in use, which didn't seem particula
 <a href="/img/3d-printer/trimmer-first-design-exploded.png"><img src="/img/3d-printer/trimmer-first-design-exploded-thumb.jpg" alt="An exploded, labeled view of the first design: crank, filament pins, gantry, optional spring, clamp disc and axle, platen, base, and an exposed razor blade." /></a>
 </div>
 
-I went back to Claude and iterated for a while, expressed further constraints, and gave ideas for
-how to solve some technical problems. After a while, this was what it came up with:
+I went back to Claude and iterated for a while. I expressed further constraints (e.g., that it
+should be compact and not use external parts) and gave ideas for how to solve some technical
+problems (e.g., to enclose the razor blade with a removable guard). After a while, this was what it
+came up with:
 
 <div class="gallery">
 <a href="/img/3d-printer/trimmer-second-design-render.jpg"><img src="/img/3d-printer/trimmer-second-design-render-thumb.jpg" alt="An exploded render of the second design: the dark grey body with the pale green platen inside, the lid lifted above it, and the blade cover slid out to the side." /></a>
 <a href="/img/3d-printer/trimmer-second-design.mp4"><video src="/img/3d-printer/trimmer-second-design.mp4" poster="/img/3d-printer/trimmer-second-design-poster.jpg" autoplay loop muted playsinline aria-label="An animated render of the second design: a compact cylinder with a pale green lid on a wooden table. The lid comes off, a filter goes in, a cutaway shows the blade trimming it as the lid turns, and a trimmed filter and its offcut ring come out."></video></a>
 </div>
 
-(Claude made the video too, although that's a whole other blog post.)
+(Claude made the video too; that's a whole other blog post.)
 
 This design looked promising enough, so I ran a print. After a few hours, this was the result:
 
@@ -81,8 +82,10 @@ Surprisingly, it worked! The model did have one major design flaw — the razor 
 far enough — so I had to press down hard to get it to cut anything. But I did actually get
 some trimmed filter papers out of this first prototype.
 
-I wrote down everything that I didn't like about the prototype and gave that back to Claude. Again, I
-iterated for a while, and I wound up with a new design that I thought would work better:
+I wrote down everything that I didn't like about the prototype and gave that back to Claude. Again,
+we went back and forth for a while; I re-measured the blade dimensions to make sure that the cutting
+surface was big enough, and I suggested removing some unnecessary bulk to make everything a bit
+smaller and faster to print.  I eventually got to a new design that I thought would work better:
 
 <img src="/img/3d-printer/trimmer-second-print.jpg" alt="The second printed prototype in black: a shorter body with a textured platen inside, beside its upturned lid, which has a scalloped edge." />
 
@@ -112,7 +115,7 @@ solve this problem with duct tape (and that would have worked!), but I had other
 
 <img src="/img/3d-printer/tree-stand-diagram.svg" alt="A top-down diagram of the tree stand. On the left, four eye bolts point inward from the stand's wall, but even screwed all the way in, their tips stop short of the thin trunk, leaving a gap. On the right, a printed spacer on the end of each bolt closes the gap and presses against the trunk." />
 
-I ran home and wrote down a description of the problem. I wanted to print spacers that screw onto
+I went home and wrote down a description of the problem. I wanted to print spacers that screw onto
 the ends of the eye bolts and help them grip the tree. I knew that printing threads was a bit
 tricky, so I measured the threads on the bolt as carefully as possible. Then I gave the description
 to Claude and asked it to double-check my measurements against standard thread sizes. After a bit of
@@ -120,9 +123,10 @@ back-and-forth, I had a test print that I could use to test the threads on the b
 
 <img src="/img/3d-printer/tree-thread-test.jpg" alt="A render of the thread test: three round M8 test rings, marked with one, two, and three notches, and a hexagonal 5/16-inch ring." />
 
-Once I figured out which threads fit best, I asked Claude to design the full spacer. Its first design
-wasn't quite what I had in mind; the sloped edges were too small and it didn't seem sturdy enough, so
-I iterated for a bit. In the end, this was the model that I ended up printing:
+Once I figured out which threads fit best, I asked Claude to design the full spacer. Its first
+design wasn't quite what I had in mind; the sloped edges were too small and it didn't seem sturdy
+enough, so I told Claude to make the slope angle shallower.  In the end, this was the model that I
+ended up printing:
 
 <img src="/img/3d-printer/tree-spacer.jpg" alt="Two renders of the final spacer: a flared cap with concentric ridges on its wide face, shown whole and cut in half to reveal the internal thread." />
 
@@ -157,10 +161,11 @@ Some tips and tricks that I learned over time:
 
 ---
 
-I want to end with a quick disclaimer. While I think it's amazing that 3D modeling with AI makes 3D
-printing more accessible to the average user, some people do abuse this power. Some bad actors have
-flooded the 3D model repositories with thousands of slop models. These haven't been iterated on with
-a human; they were just prompted and posted, and they often closely resemble the intellectual
-property of existing artists and designers. If you're going to follow my lead in this post, **do
-not** be part of this problem. Take care in the things you design, and only post things that you
-have put enough of your own time, energy, and ideas into for it to be unique.
+I hope these examples illustrate that we're entering a really exciting time for 3D printing. The
+technology for printing has matured at the same time that new technology for modeling is beginning
+to take off. If this feels as compelling to you as it did to me, go get yourself a 3D printer and
+try to solve some problems for yourself around the house! It's a lot of fun.
+
+[^1]: Quick disclaimer: I don't condone using AI to flood websites with slop models. If you're going
+    to follow my lead in this post, **do not** be part of this problem. Take care in the things you
+    design, and only post things that you have put your own time, energy, and ideas into.
