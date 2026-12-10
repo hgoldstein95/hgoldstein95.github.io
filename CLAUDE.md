@@ -145,7 +145,8 @@ House rules, taken from the design this was built to:
 
 Reusable pieces: `.section` + `.section-head` (heading plus optional `All 14 →` link), `.rows` +
 `.row` (52px year / flexible middle / right meta, or `.row--two` for 1fr auto), `.cards` (three
-across, 1px gaps showing through as rules), `.prose` (blog posts and markdown pages).
+across, 1px gaps showing through as rules), `.prose` (blog posts and markdown pages), and
+`.gallery` for images in posts (see "Images in a post").
 
 ## Animation
 
@@ -156,8 +157,10 @@ blocked by shield-style content blockers, which turned every animation off with 
 missing or `prefers-reduced-motion: reduce` is set. **Every caller must treat `null` as "just set the
 final state."** All animation is progressive enhancement; the site is fully functional without it.
 
-Currently animated: press feedback (tiles scale to 0.985, chips nudge 1px), the mobile menu's
-staggered open, and rows fading in when the venue filter changes. There is deliberately **no
+Currently animated: press feedback (tiles and gallery thumbnails scale to 0.985, chips nudge 1px),
+the mobile menu's staggered open, rows fading in when the venue filter changes, and the gallery
+lightbox fading in and between images. Under reduced motion, `base.html` also stops every
+`video[autoplay]` on its poster frame and gives it controls. There is deliberately **no
 page-load entrance animation** — one existed and was removed by preference. Do not add it back.
 
 ## No-JS invariants
@@ -169,7 +172,9 @@ Two things depend on JavaScript to *hide* rather than to show, so the page degra
 - The venue filter chip row ships with `hidden`; the script reveals it. Without JS, every paper shows
   and there is no dead UI.
 
-Keep that polarity for anything new.
+Keep that polarity for anything new. The gallery lightbox follows it from the other side: each
+thumbnail is a plain link to its full image, and the `<dialog>` is only built by the script on the
+first click, so a no-JS page has working links and no dead UI.
 
 ## Head metadata, headings, and the 404
 
@@ -355,6 +360,25 @@ ways — the `/blog/` row summary, the home page card, and the post's `meta desc
 Raw `<img>` tags in a post need an explicit `alt`, since markdown's `![alt](src)` form is not being
 used. Decorative images (the stairs beside "Next Steps" in the dance post) take `alt=""` so screen
 readers skip them rather than announcing a filename.
+
+### Images in a post
+
+Post images live in `static/img/`, in a folder per post when there are several
+(`static/img/3d-printer/`). A folder under `content/blog/` is **not** published: the blog is a
+section, not a set of page bundles.
+
+- **Animation**: use a muted, looping MP4, not a GIF —
+  `<video src="…" poster="…" autoplay loop muted playsinline aria-label="…"></video>`. It is a
+  fraction of the size and much sharper. `aria-label` stands in for `alt`, and the poster is the first
+  frame (`ffmpeg -i x.mp4 -frames:v 1 poster.jpg`).
+- **Several images, click to expand**: `<div class="gallery">` holding `<a href="full.jpg"><img
+  src="full-thumb.jpg" alt="…"></a>` per image. Thumbnails are 4:3 (`object-fit: cover`, so make
+  them 4:3 to control the crop); an odd last item takes the full row at its own aspect, which suits
+  a wide shot. The lightbox uses each thumbnail's `alt` as its caption. An item can also be a
+  video: link to the `.mp4` and put the autoplaying `<video>` (with `aria-label`, which becomes
+  the caption) inside the link; the lightbox plays it with controls.
+
+Keep every raw-HTML block free of blank lines, or markdown ends the block early.
 
 ### Math
 

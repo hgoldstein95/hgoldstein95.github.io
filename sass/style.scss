@@ -677,8 +677,10 @@ a.row-title:hover {
         color: var(--mute);
     }
 
-    img {
+    img,
+    video {
         display: block;
+        max-width: 100%;
         border: 1px solid var(--border);
     }
 
@@ -732,6 +734,120 @@ a.row-title:hover {
     .math {
         overflow-x: auto;
         overflow-y: hidden;
+    }
+}
+
+/* ---------------------------------------------------------------- gallery */
+
+/* Thumbnails that link to the full image. Without JS each link just opens the
+   image; with JS the lightbox in base.html takes the click. Two across, all
+   4:3; an odd last item takes the full row at its own aspect, which suits a
+   wide shot. */
+.gallery {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+
+    a {
+        display: block;
+        aspect-ratio: 4 / 3;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        background: #fff;
+        cursor: zoom-in;
+        transition: border-color 0.15s;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--ink);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        &:last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+            aspect-ratio: auto;
+        }
+    }
+
+    img,
+    video {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border: 0;
+    }
+}
+
+/* The gallery's lightbox, built by base.html on first use. */
+.lightbox {
+    width: min(1100px, 94vw);
+    max-width: none;
+    max-height: 94vh;
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    color: var(--body);
+
+    /* The viewer swaps between an image and a video; `display: block` above
+       would otherwise beat the UA's `[hidden]` rule. */
+    [hidden] {
+        display: none;
+    }
+
+    &::backdrop {
+        background: rgba(17, 17, 17, 0.86);
+    }
+
+    img,
+    video {
+        display: block;
+        width: 100%;
+        max-height: calc(94vh - 58px);
+        object-fit: contain;
+        background: #fff;
+        border-bottom: 1px solid var(--hair);
+    }
+}
+
+.lightbox-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 56px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+}
+
+.lightbox-caption {
+    flex: 1;
+    min-width: 0;
+    color: var(--mute);
+}
+
+.lightbox-count {
+    font-variant-numeric: tabular-nums;
+    color: var(--mute);
+}
+
+.lightbox-button {
+    flex: none;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--ink);
     }
 }
 
@@ -1250,5 +1366,22 @@ a.row-title:hover {
 
     .chips {
         gap: 6px 16px;
+    }
+
+    .gallery {
+        gap: 8px;
+    }
+
+    /* Caption on its own line above the buttons. */
+    .lightbox-bar {
+        flex-wrap: wrap;
+    }
+
+    .lightbox-caption {
+        flex-basis: 100%;
+    }
+
+    .lightbox-count {
+        margin-right: auto;
     }
 }

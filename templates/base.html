@@ -206,6 +206,168 @@
           });
         }
 
+        // Posts use muted, looping, autoplaying videos in place of GIFs. Under
+        // reduced motion, stop them on the poster frame and hand over controls
+        // (except in a gallery, where the click opens the lightbox instead).
+        if (reduced) {
+          Array
+            .prototype
+            .forEach
+            .call(document.querySelectorAll('video[autoplay]'), function (v) {
+              v.autoplay = false;
+              v.pause();
+              if (!v.closest('.gallery'))
+                v.controls = true;
+            });
+        }
+
+        // Gallery lightbox. Each `.gallery a` links to its full image, so
+        // without JS the link simply opens it; with JS the click opens this
+        // dialog instead. The dialog is built on first use, so no-JS pages
+        // carry no dead UI.
+        var galleries = document.querySelectorAll('.gallery');
+        if (galleries.length && window.HTMLDialogElement) {
+          var box, boxImg, boxVideo, boxCaption, boxCount, items = [], index = 0;
+
+          function el(tag, cls, text) {
+            var node = document.createElement(tag);
+            if (cls)
+              node.className = cls;
+            if (text)
+              node.textContent = text;
+            return node;
+          }
+
+          function button(text, label, onClick) {
+            var b = el('button', 'lightbox-button', text);
+            b.type = 'button';
+            b.setAttribute('aria-label', label);
+            b.addEventListener('click', onClick);
+            return b;
+          }
+
+          function build() {
+            box = el('dialog', 'lightbox');
+            box.setAttribute('aria-label', 'Image viewer');
+            boxImg = el('img');
+            // A gallery item that links to an .mp4 plays here instead.
+            boxVideo = el('video');
+            boxVideo.loop = true;
+            boxVideo.muted = true;
+            boxVideo.playsInline = true;
+            boxVideo.controls = true;
+            var bar = el('div', 'lightbox-bar');
+            boxCaption = el('p', 'lightbox-caption');
+            boxCount = el('span', 'lightbox-count');
+            bar.appendChild(boxCaption);
+            bar.appendChild(boxCount);
+            bar.appendChild(button('← Previous', 'Previous image', function () {
+              show(index - 1);
+            }));
+            bar.appendChild(button('Next →', 'Next image', function () {
+              show(index + 1);
+            }));
+            bar.appendChild(button('Close', 'Close image viewer', function () {
+              box.close();
+            }));
+            box.appendChild(boxImg);
+            box.appendChild(boxVideo);
+            box.appendChild(bar);
+            box.addEventListener('close', function () {
+              boxVideo.pause();
+            });
+            // A click on the backdrop lands on the dialog element itself.
+            box.addEventListener('click', function (e) {
+              if (e.target === box)
+                box.close();
+            });
+            box.addEventListener('keydown', function (e) {
+              if (e.key === 'ArrowLeft')
+                show(index - 1);
+              if (e.key === 'ArrowRight')
+                show(index + 1);
+            });
+            document.body.appendChild(box);
+          }
+
+          function show(i) {
+            index = (i + items.length) % items.length;
+            var link = items[index];
+            var thumb = link.querySelector('img, video');
+            var label = thumb
+              ? (thumb.getAttribute('alt') || thumb.getAttribute('aria-label') || '')
+              : '';
+            var isVideo = /\.mp4$/i.test(link.pathname);
+            var media = isVideo
+              ? boxVideo
+              : boxImg;
+            boxImg.hidden = isVideo;
+            boxVideo.hidden = !isVideo;
+            if (isVideo) {
+              boxVideo.src = link.href;
+              boxVideo.setAttribute('aria-label', label);
+              if (thumb && thumb.poster)
+                boxVideo.poster = thumb.poster;
+              if (!reduced) {
+                var playing = boxVideo.play();
+                if (playing && playing.catch)
+                  playing.catch(function () {});
+              }
+            } else {
+              boxVideo.pause();
+              boxImg.src = link.href;
+              boxImg.alt = label;
+            }
+            boxCaption.textContent = label;
+            boxCount.textContent = (index + 1) + ' / ' + items.length;
+            var g = motion();
+            if (g && box.open) {
+              g.fromTo(media, {
+                opacity: 0
+              }, {
+                opacity: 1,
+                duration: 0.2,
+                ease: 'power1.out',
+                clearProps: 'opacity'
+              });
+            }
+          }
+
+          Array
+            .prototype
+            .forEach
+            .call(galleries, function (gallery) {
+              var links = Array
+                .prototype
+                .slice
+                .call(gallery.querySelectorAll('a'));
+              links.forEach(function (link, i) {
+                link.addEventListener('click', function (e) {
+                  // Leave modified clicks (new tab, etc.) to the browser.
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
+                    return;
+                  e.preventDefault();
+                  if (!box)
+                    build();
+                  items = links;
+                  show(i);
+                  box.showModal();
+                  var g = motion();
+                  if (g) {
+                    g.fromTo(box, {
+                      opacity: 0
+                    }, {
+                      opacity: 1,
+                      duration: 0.2,
+                      ease: 'power1.out',
+                      clearProps: 'opacity'
+                    });
+                  }
+                });
+              });
+            });
+        }
+
         document.addEventListener('DOMContentLoaded', function () {
           var g = motion();
           if (!g) 
@@ -237,6 +399,9 @@
           }
 
           pressable('.directory-item', {
+            scale: 0.985
+          }, {scale: 1});
+          pressable('.gallery a', {
             scale: 0.985
           }, {scale: 1});
           pressable('.chip', {
