@@ -78,9 +78,9 @@ This design looked promising enough, so I ran a print. After a few hours, this w
 
 <img src="/img/3d-printer/trimmer-first-print.jpg" alt="The first printed prototype in black: a tall cylindrical body with a post in the center, beside its upturned, stepped lid." />
 
-Surprisingly, it worked! The model did have one major design flaw — the razor blade didn't stick up
-far enough — so I had to press down hard to get it to cut anything. But I did actually get
-some trimmed filter papers out of this first prototype.
+I was surprised to see that it worked on the first try! The model did have one major design flaw —
+the razor blade didn't stick up far enough — so I had to press down hard to get it to cut anything.
+But I did actually get some trimmed filter papers out of this first prototype.
 
 I wrote down everything that I didn't like about the prototype and gave that back to Claude. Again,
 we went back and forth for a while; I re-measured the blade dimensions to make sure that the cutting
