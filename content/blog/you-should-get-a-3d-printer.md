@@ -34,10 +34,12 @@ to execute. Modern LLMs change this. They've become extremely capable at 3D mode
 where I think anyone with a clear vision of what they'd like to design could do it with the help of
 a frontier model.[^1]
 
-In the remainder of this post, I'll show off two things I've designed and printed over the last few
-weeks. I'll talk about my workflow, which now includes lots of iteration with Claude, and give some
-tips and tricks for avoiding common 3D printing pitfalls. I hope at the end you'll agree that 3D
-printing is more exciting and practical now than ever before.
+These ideas together mean that I think we're entering a golden age of 3D printing, and that many
+people who wouldn't have gotten much out of a 3D printer before can now start doing some really
+exciting things with them.  In the remainder of this post, I'll show off two things I've designed
+and printed over the last few weeks. I'll talk about my workflow, which now includes lots of
+iteration with Claude, and give some tips and tricks for avoiding common 3D printing pitfalls. I
+hope at the end you'll agree that 3D printing is more exciting and practical now than ever before.
 
 ## Coffee Filter Trimmer
 
