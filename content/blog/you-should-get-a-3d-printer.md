@@ -30,9 +30,9 @@ options for what to print. You could grab a model off of a website like
 This _might_ be good, but often it wasn't quite what you were looking for. Alternatively, you could
 learn CAD and model things yourself. I happen to know CAD, so I did this a bit, but my casual CAD
 abilities made the design process slow and ruled out some advanced techniques that I just didn't
-know how to execute. Modern LLMs change this. They've gotten have gotten really good at 3D modeling,
-to the point where I think anyone with a clear vision of what they'd like to design could do it with
-the help of a frontier model.
+know how to execute. Modern LLMs change this. They've gotten really good at 3D modeling, to the
+point where I think anyone with a clear vision of what they'd like to design could do it with the
+help of a frontier model.
 
 In the remainder of this post, I'll show off two things I've designed and printed over the last few
 weeks. I'll talk about my workflow, which now includes lots of iteration with Claude, and give some
