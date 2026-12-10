@@ -1,11 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1120 620" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="28" fill="#3d3d39">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1120 590" font-family="Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="28" fill="#3d3d39">
   <title>Top view of the tree stand, before and after the spacers</title>
   <defs>
-    <!-- One eye bolt, pointing at the trunk from the +x side. -->
+    <!-- One eye bolt, pointing at the trunk from the +x side. It is screwed all
+         the way in: the eye's outer edge (198 - 16 - 3.5 = 178.5) sits against the
+         outside of the stand wall (172 + 7 = 179), and the tip still stops at 95. -->
     <g id="bolt">
-      <rect x="95" y="-6" width="117" height="12" fill="#6f6f6a"/>
-      <path d="M101 -6v12M107 -6v12M113 -6v12M119 -6v12M125 -6v12M131 -6v12M137 -6v12M143 -6v12M149 -6v12M155 -6v12M161 -6v12" stroke="#a5a5a0" stroke-width="1.5"/>
-      <circle cx="228" cy="0" r="16" fill="none" stroke="#6f6f6a" stroke-width="7"/>
+      <rect x="95" y="-6" width="87" height="12" fill="#6f6f6a"/>
+      <path d="M101 -6v12M107 -6v12M113 -6v12M119 -6v12M125 -6v12M131 -6v12M137 -6v12M143 -6v12M149 -6v12M155 -6v12M161 -6v12M167 -6v12M173 -6v12" stroke="#a5a5a0" stroke-width="1.5"/>
+      <circle cx="198" cy="0" r="16" fill="none" stroke="#6f6f6a" stroke-width="7"/>
     </g>
     <!-- A printed spacer threaded onto the bolt tip; its wide, ridged face meets the trunk. -->
     <g id="spacer">
@@ -30,16 +32,8 @@
   <g transform="translate(280 340)">
     <use xlink:href="#stand"/>
     <use xlink:href="#bolts"/>
-    <!-- gap callout on the right-hand bolt -->
-    <path d="M47 -32H93M47 -39v14M93 -39v14" stroke="#1f4fd8" stroke-width="3" fill="none"/>
-    <text x="70" y="-48" text-anchor="middle" fill="#1f4fd8" font-weight="600">gap</text>
-    <!-- labels sit in the corners; leaders run on the diagonals, clear of the bolts -->
-    <path d="M-34 -34L-196 -196" stroke="#6f6f6a" stroke-width="2"/>
-    <text x="-266" y="-208">trunk</text>
-    <path d="M-124 124L-196 196" stroke="#6f6f6a" stroke-width="2"/>
-    <text x="-266" y="234">stand</text>
-    <path d="M20 240L140 262" stroke="#6f6f6a" stroke-width="2"/>
-    <text x="266" y="272" text-anchor="end">eye bolt</text>
+    <!-- gap marker on the right-hand bolt -->
+    <path d="M47 -32H93M47 -39v14M93 -39v14" stroke="#d62d20" stroke-width="3" fill="none"/>
   </g>
   <text x="280" y="44" text-anchor="middle" fill="#111" font-weight="600" font-size="28">Before</text>
 
@@ -51,8 +45,6 @@
     <use xlink:href="#spacer" transform="rotate(90)"/>
     <use xlink:href="#spacer" transform="rotate(180)"/>
     <use xlink:href="#spacer" transform="rotate(270)"/>
-    <path d="M84 -18L196 -196" stroke="#6f6f6a" stroke-width="2"/>
-    <text x="266" y="-208" text-anchor="end">spacer</text>
   </g>
   <text x="840" y="44" text-anchor="middle" fill="#111" font-weight="600" font-size="28">After</text>
 </svg>
