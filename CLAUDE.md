@@ -73,11 +73,35 @@ page looking vertically centered. Pinning the header to its content sends all th
 margin on a long one. The mobile "first section" rule targets `.content-body > :first-child`, not
 `.content`, because of that wrapper.
 
-Below 900px the rail is hidden on every page but the home page (`body:not(.is-home) .rail`). The home
-template is the only one that sets `{% block body_class %}`; the rail is a phone visitor's email and
-news block above the fold there, and a long detour on a sub-page.
+Blog posts have no rail at all (see "Blog posts"). Below 900px the rail is hidden on every page but
+the home page (`body:not(.is-home) .rail`). The rail
+is a phone visitor's email and news block above the fold there, and a long detour on a sub-page.
 
-Order inside the header is always **bar → directory → lede**. Do not reintroduce CSS `order` to
+`{% block body_class %}` is set by the home template (`is-home`) and by the blog post template
+(`is-blog`). See "Blog posts" below.
+
+### Blog posts
+
+`blog-page.html` differs from the rest of the site in five ways. The `/blog/` index does not; it
+uses the normal layout.
+
+- **The page is white**, not `--paper`, because long-form text is easier to read on it.
+  `body.is-blog` does this. The rail keeps its `--panel` stripe.
+- **There is no masthead and no rail.** The template empties `{% block masthead %}` and
+  `{% block rail %}`, which wrap the `<header>` and the rail include in `base.html`. `.is-blog .shell`
+  makes the grid one column (`"main"`, rows `1fr`) at every width, hides the `::after` stripe, and
+  caps the shell at `68ch` plus the gutters so the title, rule, and footer line up with the prose.
+  `.is-blog .content` takes over the top padding (40px, 24px below 640px).
+- **A "← Back to Harrison Goldstein's site" link opens the page** (`.post-back`, linking to `/`), in
+  place of the masthead.
+- **The directory comes after the post.** The template includes `partials/directory.html` at the
+  end of its content block with `directory_footer = true`. In that mode the partial heads it
+  "I'm also interested in…" and drops the `site-menu` id, so the menu script never closes it.
+- **A post opens with `.post-head`, not `.section-head`.** The title is the page's headline, so it is
+  32px (25px below 640px) rather than the 16px of a section heading. The date and "All posts →"
+  share one line under it, and the ink rule comes after both.
+
+Order inside the header is always **bar → directory → lede** (and there is no header at all on blog posts). Do not reintroduce CSS `order` to
 rearrange it; the directory sits directly under the button that opens it so nothing below moves when
 the mobile menu expands.
 

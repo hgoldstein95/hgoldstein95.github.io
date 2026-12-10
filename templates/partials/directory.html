@@ -1,7 +1,12 @@
 {% set directory = load_data(path = "data/directory.toml") %}
-<nav class="directory" id="site-menu" aria-label="Sections of this site">
+{# Blog posts set `directory_footer` and include this after the post instead of
+   in the masthead. There it is a plain section: no `site-menu` id, so the menu
+   script leaves it alone and it is always open. #}
+{% set in_footer = directory_footer | default(value=false) %}
+<nav class="directory{% if in_footer %} directory--footer{% endif %}"
+     {% if not in_footer %}id="site-menu"{% endif %} aria-label="Sections of this site">
   <div class="section-head">
-    <h2>I&rsquo;m here for&hellip;</h2>
+    <h2>{% if in_footer %}I&rsquo;m also interested in&hellip;{% else %}I&rsquo;m here for&hellip;{% endif %}</h2>
   </div>
   <div class="directory-list">
     {% for item in directory.items %}

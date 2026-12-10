@@ -1,16 +1,24 @@
 {% extends "base.html" %}
 
+{# Blog posts read on white in a single column: no masthead, no rail, and the
+   directory after the content. See "Blog posts" in CLAUDE.md. #}
+{% block body_class %}is-blog{% endblock %}
+{% block masthead %}{% endblock %}
+{% block rail %}{% endblock %}
+
 {% block content %}
+  <a class="post-back" href="/">&larr; Back to {{ config.title }}&rsquo;s site</a>
+
   <article class="section" itemscope itemtype="https://schema.org/BlogPosting">
-    <div class="section-head">
+    {# Not a .section-head: a post's title is the page's headline, so it gets
+       its own size, and the date sits above the rule rather than below it. #}
+    <header class="post-head">
       <h1 itemprop="name headline">{{ page.title }}</h1>
-      <a class="section-more" href="/blog/">All posts &rarr;</a>
-    </div>
-    <p class="post-meta">
-      <time datetime="{{ page.date | date(format="%Y-%m-%dT%H:%M:%S+00:00") }}" itemprop="datePublished">
-        {{ page.date | date(format="%b %-d, %Y") }}
-      </time>
-    </p>
+      <div class="post-head-meta">
+        <time class="post-meta" datetime="{{ page.date | date(format="%Y-%m-%dT%H:%M:%S+00:00") }}" itemprop="datePublished">{{ page.date | date(format="%b %-d, %Y") }}</time>
+        <a class="section-more" href="/blog/">All posts &rarr;</a>
+      </div>
+    </header>
 
     <div class="prose prose--measure" itemprop="articleBody">
       {{ page.content | safe }}
@@ -31,4 +39,7 @@
               src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
     {% endif %}
   </article>
+
+  {% set directory_footer = true %}
+  {% include "partials/directory.html" %}
 {% endblock content %}

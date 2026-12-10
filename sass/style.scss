@@ -242,6 +242,53 @@ button {
 
 /* ------------------------------------------------------------ directory */
 
+/* Blog posts read on white. The rail keeps its panel stripe. */
+body.is-blog {
+    background: #fff;
+}
+
+/* Posts are one column, no masthead and no rail, held to the prose measure
+   so the title, rule and footer line up with the text. The selector outranks
+   the 900px block's `.shell`, so this holds at every width. */
+.is-blog .shell {
+    grid-template-columns: 1fr;
+    grid-template-areas: "main";
+    grid-template-rows: 1fr;
+    max-width: calc(68ch + 2 * var(--main-pad-x));
+}
+
+.is-blog .shell::after {
+    display: none;
+}
+
+/* No masthead, so the content takes over its top padding. */
+.is-blog .content {
+    padding-top: 40px;
+}
+
+.post-back {
+    display: inline-block;
+    margin-bottom: 28px;
+    font-size: 13px;
+    color: var(--mute);
+
+    &:hover {
+        color: var(--accent);
+    }
+}
+
+/* The back link is the first child now, so the article's own margin would
+   stack on it. */
+.post-back+.section {
+    margin-top: 0;
+}
+
+/* After the post rather than in the masthead: always open, and set off from
+   the content by the section rule its heading already carries. */
+.directory--footer {
+    margin-top: 56px;
+}
+
 .directory {
     margin-top: 30px;
 
@@ -697,8 +744,35 @@ a.row-title:hover {
     max-width: 68ch;
 }
 
+/* A post's own header: the headline, then date and "All posts" on one line,
+   then the ink rule a section head would carry. */
+.post-head {
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--ink);
+
+    h1 {
+        font-size: 32px;
+        font-weight: 600;
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        color: var(--ink);
+        text-wrap: balance;
+    }
+}
+
+.post-head-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    margin-top: 12px;
+}
+
+.post-head+.prose {
+    margin-top: 24px;
+}
+
 .post-meta {
-    margin-top: 8px;
     font-size: 13px;
     color: var(--mute);
     font-variant-numeric: tabular-nums;
@@ -1101,6 +1175,13 @@ a.row-title:hover {
         border-bottom: 1px solid var(--ink);
     }
 
+    .directory--footer {
+        margin: 40px 0 0;
+        padding: 0;
+        background: none;
+        border-bottom: 0;
+    }
+
     /* Closed by the toggle script; without JS it never gets this class. */
     .directory.is-closed {
         display: none;
@@ -1150,6 +1231,14 @@ a.row-title:hover {
 
     .section {
         margin-top: 28px;
+    }
+
+    .post-head h1 {
+        font-size: 25px;
+    }
+
+    .is-blog .content {
+        padding-top: 24px;
     }
 
     /* Taller chips for a finger; the row gap keeps the underline of a wrapped

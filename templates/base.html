@@ -77,6 +77,8 @@
     <a class="skip-link" href="#main">Skip to content</a>
 
     <div class="shell">
+      {# Blog posts empty this block: no masthead at all. #}
+      {% block masthead %}
       <header class="masthead">
         <div class="masthead-bar">
           <div class="masthead-id">
@@ -125,6 +127,7 @@
 
         {% block intro %}{% endblock %}
       </header>
+      {% endblock masthead %}
 
       <main class="content" id="main">
         <div class="content-body">
@@ -139,7 +142,10 @@
         {% endif %}
       </main>
 
-      {% include "partials/rail.html" %}
+      {# Blog posts empty this block: no rail. #}
+      {% block rail %}
+        {% include "partials/rail.html" %}
+      {% endblock rail %}
     </div>
 
     <script>
