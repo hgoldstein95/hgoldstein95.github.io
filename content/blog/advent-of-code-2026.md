@@ -1,6 +1,10 @@
 +++
 title = "Advent of Code 2026"
 date = 2026-12-23
+
+[extra]
+og_image = "img/advent-of-code-2026/og-card.jpg"
+og_image_alt = "Two robots in a maze, with dotted lines showing each one's path to its shelter."
 +++
 
 This year for Advent of Code I wanted to try building solutions alongside formal proofs of

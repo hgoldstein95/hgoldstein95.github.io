@@ -48,9 +48,17 @@
     <meta property="og:title" content="{{ og_title }}">
     <meta property="og:description" content="{{ desc }}">
     <meta property="og:url" content="{{ url }}">
+    {# A post can bring its own 1200x630 card with `og_image` and `og_image_alt`
+       under [extra]; that one is wide, so it gets the large layout. #}
+    {% if page is defined and page.extra.og_image %}
+    <meta property="og:image" content="{{ get_url(path = page.extra.og_image) }}">
+    <meta property="og:image:alt" content="{{ page.extra.og_image_alt | default(value = page.title) }}">
+    <meta name="twitter:card" content="summary_large_image">
+    {% else %}
     <meta property="og:image" content="{{ get_url(path = 'img/og-card.jpg') }}">
     <meta property="og:image:alt" content="Portrait of {{ config.extra.author }}">
     <meta name="twitter:card" content="summary">
+    {% endif %}
 
     {# Outlined, so it does not depend on the visitor having Fira Code. #}
     <link rel="icon" type="image/svg+xml" href="/img/hg-favicon.svg">

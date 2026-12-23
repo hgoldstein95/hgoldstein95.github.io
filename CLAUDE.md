@@ -189,7 +189,9 @@ previews in social, chat, and mail clients are not bare. Three things there are 
   generated, from the same source as the portrait. Regenerate it with the recipe in the template
   comment — `sips -Z 1200 … profile.jpeg`. Do not point `og:image` at `profile.jpeg` itself: it is
   3938px and 2.9MB, and scrapers either time out or refuse it. The card is `summary`, not
-  `summary_large_image`, because the artwork is a square-ish portrait.
+  `summary_large_image`, because the artwork is a square-ish portrait. A post can override it with
+  `og_image` (a path under `static/`, no leading slash) and `og_image_alt` under `[extra]`; make that
+  image 1200×630, since it switches the card to `summary_large_image`.
 - **The description falls back in three steps**: the page's own `description`, then — for anything
   with a body, which in practice means blog posts — its first 180 characters, then the section's, then
   `config.description`. Posts are hard-wrapped, so that middle branch pipes through `replace` to
