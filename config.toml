@@ -8,9 +8,15 @@ generate_feeds = true
 feed_filenames = ["atom.xml"]
 
 [link_checker]
-# Serves a 403 to anything that is not a browser, so `zola check` reports a
-# working link as broken. Only add a host here after checking it in a browser.
-skip_prefixes = ["https://stackoverflow.com/"]
+# These serve a 403 to anything that is not a browser, so `zola check` reports
+# working links as broken. Only add a host here after checking it in a browser.
+skip_prefixes = [
+    "https://stackoverflow.com/",
+    "https://dl.acm.org/",
+    "https://www.buffalo.edu/",
+    "https://engineering.buffalo.edu/",
+    "https://thangs.com/",
+]
 
 [markdown.highlighting]
 theme = "github-light"

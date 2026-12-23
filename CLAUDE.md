@@ -20,9 +20,10 @@ The Makefile rebuilds the PDF whenever the `.tex` is newer.
 - `zola check` only walks markdown, so links in `data/*.toml` are invisible to it. When a URL in a
   post also appears in a data file — the Disseminate episode is in both `content/blog/disseminate.md`
   and `data/talks.toml` — fix both; the checker will only ever flag the first.
-- `config.toml` has a `[link_checker] skip_prefixes` entry for `stackoverflow.com`, which serves a
-  403 to non-browser clients. Without it the checker reports a working link as a bad status or a
-  missing anchor. Add a host there only when you have confirmed in a browser that the link is fine.
+- `config.toml` has a `[link_checker] skip_prefixes` list of hosts that serve a 403 to non-browser
+  clients (Stack Overflow, the ACM Digital Library, and others). Without it the checker reports a
+  working link as a bad status or a missing anchor. Links to those hosts are never checked, so add
+  one only when you have confirmed in a browser that the link is fine.
 
 ## Zola 0.23 runs Tera 2 — read this before touching a template
 

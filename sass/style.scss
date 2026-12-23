@@ -737,6 +737,36 @@ a.row-title:hover {
     }
 }
 
+/* Calls to action that lead out of a post, to its code or a demo. Filled with
+   the accent so they stand apart from the white directory tiles; nested to
+   outrank the link color and underline on `.prose a`. */
+.prose .post-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    a {
+        padding: 11px 18px;
+        border: 1px solid var(--accent);
+        background: var(--accent);
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.3;
+        color: #fff;
+        transition: border-color 0.18s ease, background-color 0.18s ease;
+
+        &:hover {
+            border-color: var(--ink);
+            background: var(--ink);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+    }
+}
+
 /* ---------------------------------------------------------------- gallery */
 
 /* Thumbnails that link to the full image. Without JS each link just opens the
