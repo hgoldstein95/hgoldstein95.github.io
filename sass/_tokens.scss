@@ -30,6 +30,8 @@
 }
 
 :root {
+    color-scheme: light dark;
+
     --page: #f7fbfc;
     --panel: #e8f1f6;
     --border: #c0d1da;
@@ -67,8 +69,8 @@
     }
 }
 
-/* Fjord's dark theme, for the band across the top of every page. */
-.night {
+/* Fjord's dark theme. */
+@mixin dark {
     --page: #102230;
     --panel: #192e3e;
     --border: #395366;
@@ -79,7 +81,24 @@
     --copper: #ffa25b;
     --copper-tint: #2d3135;
     --on-accent: #102230;
+    --shadow-float: 0 2px 6px #00000066, 0 12px 32px #00000080;
+}
 
+@media (prefers-color-scheme: dark) {
+    :root {
+        @include dark;
+    }
+}
+
+/* The band across the top of every page is dark in both themes. */
+.night {
+    @include dark;
     background: var(--page);
     color: var(--ink);
+
+    /* On a dark page it swaps the two dark fills, so it still reads as a band. */
+    @media (prefers-color-scheme: dark) {
+        --page: #192e3e;
+        --panel: #102230;
+    }
 }

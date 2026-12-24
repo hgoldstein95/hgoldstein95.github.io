@@ -1,0 +1,18 @@
+{
+  "name": "fjord-dark",
+  "type": "dark",
+  "colors": {
+    "editor.background": "#192e3e",
+    "editor.foreground": "#e2edf2"
+  },
+  "tokenColors": [
+    { "scope": ["comment", "punctuation.definition.comment"], "settings": { "foreground": "#a2b8c4", "fontStyle": "italic" } },
+    { "scope": ["keyword", "storage", "storage.type.function"], "settings": { "foreground": "#55b2f4" } },
+    { "scope": ["string", "punctuation.definition.string"], "settings": { "foreground": "#72dca2" } },
+    { "scope": ["constant", "constant.numeric", "constant.language", "support.constant"], "settings": { "foreground": "#df6fb3" } },
+    { "scope": ["variable.parameter", "variable.other.generic-type"], "settings": { "foreground": "#ffa25b", "fontStyle": "italic" } },
+    { "scope": ["variable.other.member", "variable.other.property", "support.type.property-name"], "settings": { "foreground": "#d6c2fe" } },
+    { "scope": ["entity.name.function", "entity.name.type", "entity.name.class"], "settings": { "fontStyle": "bold" } },
+    { "scope": ["invalid"], "settings": { "foreground": "#ff6153", "fontStyle": "bold" } }
+  ]
+}

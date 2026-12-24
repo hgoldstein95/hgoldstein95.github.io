@@ -631,6 +631,14 @@ a.row:hover .row-title {
         border-radius: var(--radius-md);
     }
 
+    /* Diagrams are dark lines on a clear ground, so at night they need paper. */
+    @media (prefers-color-scheme: dark) {
+        img[src$=".svg"] {
+            padding: 12px;
+            background: #f7fbfc;
+        }
+    }
+
     /* An ornament in a heading stays on its line. */
     h2 img,
     h3 img {

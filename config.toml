@@ -19,8 +19,9 @@ skip_prefixes = [
 ]
 
 [markdown.highlighting]
-theme = "fjord-light"
-extra_themes = ["highlight/fjord-light.json"]
+light_theme = "fjord-light"
+dark_theme = "fjord-dark"
+extra_themes = ["highlight/fjord-light.json", "highlight/fjord-dark.json"]
 style = "class"
 
 [extra]

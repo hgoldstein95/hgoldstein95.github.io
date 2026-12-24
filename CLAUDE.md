@@ -80,7 +80,11 @@ sizes. `sass/style.scss` is everything else. Use a token, never a raw color.
 
 - **`.night`** redefines the color tokens to Fjord's dark theme for whatever is inside it. Components
   need no dark variants: put them in a `.night` band and they follow. It is used for the band at the
-  top of each page, not as a dark mode; there isn't one.
+  top of each page, which is dark in both themes.
+- **Dark mode** follows the visitor's system setting (`prefers-color-scheme`); there is no toggle. The
+  `dark` mixin in `_tokens.scss` holds the palette, shared by `:root` and `.night`. On a dark page the
+  band takes the lighter of the two dark fills, so it still reads as a band. SVGs in a post get a light
+  plate behind them, because diagrams are usually dark lines on a clear ground.
 - **Color**: `--water` is links, `--button` is filled controls (the one blue that takes white text on
   both themes), `--copper` is award badges and focus rings. Keep it to those.
 - **Type**: Schibsted Grotesk for everything but long reading; Source Serif 4 for the text of blog
@@ -98,8 +102,9 @@ Reusable pieces: the `button` and `underline` mixins, `.section` + `.section-hea
 optional `All 14 →` link), `.rows` + `.row` (year / title / meta, or `.row--two`), `.cards`, `.prose`
 (markdown), and `.gallery`.
 
-Code blocks are colored by `highlight/fjord-light.json`, a VS Code-format theme that `config.toml`
-loads through `extra_themes`. Zola turns it into `public/giallo.css`.
+Code blocks are colored by `highlight/fjord-light.json` and `fjord-dark.json`, VS Code-format themes
+that `config.toml` loads through `extra_themes`. Zola turns them into `public/giallo-light.css` and
+`public/giallo-dark.css`; `base.html` links the dark one behind a `prefers-color-scheme` media query.
 
 ## Scripts and motion
 
@@ -279,8 +284,8 @@ date = 2026-04-17
 
 Add `aliases = ["/old/path.html"]` when replacing a legacy URL. Add `featured = true` under `[extra]`
 to put the post on the home page — a new post does **not** appear there on its own. Code blocks are highlighted with
-class-based markup against `public/giallo.css`, which `base.html` links **before** `style.css` so the
-prose rules still own the `<pre>` container.
+class-based markup against the `public/giallo-*.css` files, which `base.html` links **before**
+`style.css` so the prose rules still own the `<pre>` container.
 
 Two things about a post's opening, because the first ~180 characters of the body get reused in
 the `/blog/` row summary and in the post's `meta description` / `og:description`:
@@ -350,7 +355,7 @@ templates/
     directory.html       the "I'm here for…" nav / mobile menu
     paper-row.html       shared by index.html and publications.html; expects `paper`
     talk-row.html        shared by index.html and publications.html; expects `item`
-highlight/               the code block theme
+highlight/               the code block themes, light and dark
 sass/
   _tokens.scss           fonts, Fjord tokens, the .night theme, layout sizes
   style.scss             everything else
