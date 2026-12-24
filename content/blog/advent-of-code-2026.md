@@ -7,18 +7,19 @@ og_image = "img/advent-of-code-2026/og-card.jpg"
 og_image_alt = "Two robots in a maze, with dotted lines showing each one's path to its shelter."
 +++
 
-This year for Advent of Code I wanted to try building solutions alongside formal proofs of
-correctness. I implemented all of my code in Lean — the interactive theorem prover that has made
+This year for Advent of Code I wanted to try building solutions that come with formal proofs of
+correctness.[^1] I implemented all of my code in Lean — the interactive theorem prover that has made
 waves as the language that many recent
 [AI](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/)
 [math](https://openai.com/index/navier-stokes-solution/)
 [proofs](https://math.mit.edu/~drew/beal/) have been written in — but Lean is for more than math!
 Lean is a fully fledged programming language that can easily express the kinds of algorithms needed
-to solve Advent of Code.
+to solve Advent of Code, and it also lets you prove that the programs have desirable mathematical
+properties.
 
-I used LLMs (Claude Opus 5.5 and 5.6 specifically) extensively to build my solutions this year. Some
-will say this misses the point of Advent of Code, but I think it's a bit more complicated than that.
-I certainly didn't become better at solving programming puzzles this year, but I do think I
+I used LLMs (Claude Opus 5.5 and 5.6 in Claude Code) extensively to build my solutions this year.
+Some will say this misses the point of Advent of Code, but I think it's a bit more complicated than
+that. I certainly didn't become better at solving programming puzzles this year, but I do think I
 developed better intuition about what it might mean to build formally verified software in the
 coming years.
 
@@ -49,7 +50,7 @@ theorems I wanted to see. My explanation here was usually pretty high-level — 
 low-level details, I just gave high-level directions like "use Dijkstra's" or "I want a linear
 arithmetic solver here."
 
-**Iterate with Claude.**
+**Iterate.**
 I asked Claude to make a plan including types and data representations, algorithms (at a high
 level), and theorems that should be proven. I often had qualms about the theorems or algorithms,
 leading to a couple of rounds of iteration. For example, on day 6 Claude's phrasing of the
@@ -103,3 +104,7 @@ As a shameless plug, I will be teaching a
 teach undergraduate and graduate students exactly the skills they'd need to develop code the way I
 did for this Advent of Code. If you think this is cool, watch this space — I will be posting course
 materials throughout the semester.
+
+[^1]: Note that this doesn't mean the solutions are guaranteed to be 100% free of bugs — I could
+  always have made a mistake in my correctness properties themselves. But it rules out a wide range
+  of failure modes.
