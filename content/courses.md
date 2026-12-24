@@ -6,6 +6,11 @@ path = "courses"
 
 I am currently on teaching leave. I will be teaching next in Spring 2027.
 
+## Upcoming Courses
+
+- [CSE 410/510: Trustworthy Software Engineering with AI](https://harrisongoldste.in/cse410-spring-2027-website/),
+  Spring 2027
+
 ## Previous Courses
 
 - CSE 305, Spring 2026
