@@ -1,6 +1,11 @@
 # The rail shows `short`; `date` is unused, kept for a future news page.
 
 [[items]]
+short = "Dec 23"
+date = "December 23, 2026"
+text = "I've started blogging again! Check out [the blog](/blog/) for my latest posts."
+
+[[items]]
 short = "Oct 23"
 date = "October 23, 2026"
 text = "Our project [Software Foundations in Lean](https://www.renaissancephilanthropy.org/software-foundations-in-lean) was selected for the [AI for Math Fund](https://www.renaissancephilanthropy.org/ai-for-math-fund-2026-projects), a fund of Renaissance Philanthropy anchored by founding donor XTX Markets."
