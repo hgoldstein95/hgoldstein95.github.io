@@ -30,7 +30,7 @@
     {% include "partials/directory.html" %}
   </div>
 
-  <script src="/js/post.js" defer></script>
+  <script src="/js/post.js?h={{ get_hash(path='js/post.js', sha_type=256, base64=false) | truncate(length=12, end='') }}" defer></script>
   {% if page.extra.math %}
     <script>
       window.MathJax = {

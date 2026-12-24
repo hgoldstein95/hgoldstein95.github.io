@@ -123,6 +123,10 @@ The page must work without JavaScript, so scripts *hide* things rather than show
 
 ## Head metadata, headings, and the 404
 
+**Link stylesheets and scripts with a `?h={{ get_hash(…) }}` suffix**, never a bare `/style.css`.
+GitHub Pages lets browsers keep a file for 10 minutes, so without the content hash in the URL a
+returning visitor gets a new page with the old stylesheet right after a deploy.
+
 `base.html` emits `<link rel="canonical">` and an Open Graph / Twitter block on every page, so link
 previews in social, chat, and mail clients are not bare. Three things there are easy to break:
 
