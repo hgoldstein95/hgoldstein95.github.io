@@ -46,136 +46,75 @@ use them; partials in `templates/partials/` cover everything so far.
 
 ## Layout
 
-`templates/base.html` is a CSS grid shell, `1fr 336px`, max-width 1160px:
+`templates/base.html` is three full-width pieces stacked in a flex column:
 
 ```
-grid-template-areas:  "head rail"      desktop
-                      "main rail"
-
-grid-template-areas:  "head"           ≤ 900px
-                      "rail"
-                      "main"
+.masthead.night      dark band: photo, name, directory (and the lede on the home page)
+.wrap.layout         grid: <main> | .rail (292px card)
+.footer
 ```
 
-The rail restacking **between** the header and the main content on narrow screens is deliberate:
-email and news land above the fold on a phone. `.shell::after` paints the rail's panel stripe at full
-page height behind the sticky rail.
+`.wrap` holds the 1160px width and the gutters. Bands bleed; the `.wrap` inside them does not.
 
-On desktop the rail is held at exactly `100vh` (`min-height` **and** `max-height`), so its last
-section, `.rail-links`, can take `margin-top: auto` and sit on the bottom edge of the viewport. Both
-are reset in the 900px block, where the rail is static and stacks with the rest of the page.
+Breakpoints are **900px** (the rail stops being a column) and **640px** (the directory becomes the
+menu, rows stack). There are no others.
 
-`grid-template-rows` is **explicit at both widths** (`auto 1fr`, and `auto auto 1fr` below 900px) and
-must stay that way. The rail spans both desktop rows and is a full viewport tall; with `auto` rows,
-grid splits that height evenly across the rows it spans, which inflates the header and leaves a short
-page looking vertically centered. Pinning the header to its content sends all the slack to `main`.
-`main` then holds `.content-body` — a wrapper around the `content` block that takes the slack with
-`flex: 1 0 auto` so `.footer` sits on the bottom edge of a short page while keeping its own 48px
-margin on a long one. The mobile "first section" rule targets `.content-body > :first-child`, not
-`.content`, because of that wrapper.
+- Below 900px the rail shows **only on the home page**, as a band *above* the papers, so a phone
+  visitor sees email and news first. On any other page it is hidden.
+- In the DOM the header is **bar → directory → lede**. On a phone the directory is the menu and must
+  open directly under its button. Above 640px, `order: 1` moves it below the lede.
+- `body_class` is `is-home` on the home page (large header) and `is-blog` on posts (narrow `.wrap`,
+  serif text).
 
-Blog posts have no rail at all (see "Blog posts"). Below 900px the rail is hidden on every page but
-the home page (`body:not(.is-home) .rail`). The rail
-is a phone visitor's email and news block above the fold there, and a long detour on a sub-page.
-
-`{% block body_class %}` is set by the home template (`is-home`) and by the blog post template
-(`is-blog`). See "Blog posts" below.
-
-### Blog posts
-
-`blog-page.html` differs from the rest of the site in five ways. The `/blog/` index does not; it
-uses the normal layout.
-
-- **The page is white**, not `--paper`, because long-form text is easier to read on it.
-  `body.is-blog` does this. The rail keeps its `--panel` stripe.
-- **There is no masthead and no rail.** The template empties `{% block masthead %}` and
-  `{% block rail %}`, which wrap the `<header>` and the rail include in `base.html`. `.is-blog .shell`
-  makes the grid one column (`"main"`, rows `1fr`) at every width, hides the `::after` stripe, and
-  caps the shell at `68ch` plus the gutters so the title, rule, and footer line up with the prose.
-  `.is-blog .content` takes over the top padding (40px, 24px below 640px).
-- **A "← Back to Harrison Goldstein's site" link opens the page** (`.post-back`, linking to `/`), in
-  place of the masthead.
-- **The directory comes after the post.** The template includes `partials/directory.html` at the
-  end of its content block with `directory_footer = true`. In that mode the partial heads it
-  "I'm also interested in…" and drops the `site-menu` id, so the menu script never closes it.
-- **A post opens with `.post-head`, not `.section-head`.** The title is the page's headline, so it is
-  32px (25px below 640px) rather than the 16px of a section heading. The date and "All posts →"
-  share one line under it, and the ink rule comes after both.
-
-Order inside the header is always **bar → directory → lede** (and there is no header at all on blog posts). Do not reintroduce CSS `order` to
-rearrange it; the directory sits directly under the button that opens it so nothing below moves when
-the mobile menu expands.
-
-Breakpoints: **900px** (columns collapse) and **640px** (mobile bar, directory becomes the menu,
-rows stack). There are no others.
+A blog post replaces the whole `{% block page %}`: a `.post-head.night` title band, one 760px column
+of text, then the directory again with `directory_footer = true` ("I'm also interested in…"). It has
+no masthead and no rail. The `/blog/` index is an ordinary page.
 
 ## Design system
 
-Everything in this section is about the **main site**. The SCAUP Lab sub-site at `/scaup/` has its
-own design system and deliberately breaks every rule below; see "The SCAUP Lab sub-site".
+The main site uses **Fjord**, Harrison's own design system (a Claude artifact titled "Fjord"). The
+SCAUP Lab sub-site at `/scaup/` has its own design; none of this applies there.
 
-Tokens live in `sass/_tokens.scss`; everything else is `sass/style.scss`. Colors are CSS custom
-properties (`--ink`, `--paper`, `--panel`, `--hair`, `--border`, `--mute`, `--body`, `--accent`,
-`--wash`). Type is Archivo 400/500/600 from Google Fonts.
+`sass/_tokens.scss` holds the Fjord tokens this site uses, under Fjord's own names, plus the layout
+sizes. `sass/style.scss` is everything else. Use a token, never a raw color.
 
-House rules, taken from the design this was built to:
+- **`.night`** redefines the color tokens to Fjord's dark theme for whatever is inside it. Components
+  need no dark variants: put them in a `.night` band and they follow. It is used for the band at the
+  top of each page, not as a dark mode; there isn't one.
+- **Color**: `--water` is links, `--button` is filled controls (the one blue that takes white text on
+  both themes), `--copper` is award badges and focus rings. Keep it to those.
+- **Type**: Schibsted Grotesk for everything but long reading; Source Serif 4 for the text of blog
+  posts; Fira Code for code. All self-hosted in `static/fonts/`. Nothing below 13px.
+- **Shape**: `--radius-md` for controls, `--radius-lg` for cards. Cards are flat `--panel` fills with
+  no border. Only the lightbox, which floats, has a shadow.
+- Dates, years, and counts that line up use `tabular-nums`.
+- **Interactive elements must not change size between states.** Change color, not weight or border
+  width. This was an explicit request.
+- The directory's off-site icon is [Feather](https://github.com/feathericons/feather)'s
+  `external-link` (MIT, credited in `partials/directory.html`). Take any further icon from there, with
+  the same 2.2 stroke and round ends.
 
-- **No rounded corners, no shadows, no gradients, no monospace in the UI, and one icon.** Arrows
-  (`→`, `↗`) are Unicode and are otherwise the only decoration. The single exception is
-  `.directory-icon`, the box-and-arrow mark on the directory's off-site tiles — `↗` was tried there
-  first and read as too close to the `→` the other tiles reveal on hover. It is
-  [Feather](https://github.com/feathericons/feather)'s `external-link`, MIT, inlined in
-  `partials/directory.html` with the attribution beside it, and squared off at the caps and joins;
-  Feather draws on a 24 grid at stroke 2, so rendering it at 12px puts every stroke on exactly 1px
-  and the mark carries the same weight as the hairline around it. Treat it as a one-off rather than
-  as permission for an icon set — and if a second one ever *is* warranted, take it from Feather at
-  12px with the same two overrides, so the two agree. To set a block apart, give it a flat fill:
-  **white**
-  brings it forward, `--panel` pushes it back, and `--paper` sits between them, so the two read in
-  opposite directions. Then pick the edge by what the block *is* — a **closed 1px box** is a control
-  (the directory tiles, the menu button), while a **band** with hairlines top and bottom that bleeds
-  through the gutters is a surface (`.about` on the home page, the rail below 900px). White inside a
-  four-sided border is the directory tile exactly; use it only for something clickable.
-- Hierarchy comes from **weight and rules**, never from shrinking text. Nothing is below 12.5px.
-  Section headings are 16px/600 — the same size as body copy — sitting on a 1px ink rule.
-- `font-variant-numeric: tabular-nums` on every date, year, and count.
-- **Interactive elements must not change size between states.** Chips are weight 500 in every state
-  (switching weights reflows the row); the menu button's icon sits in a fixed 18×12 slot; the tile
-  hover arrow holds its 12px of space and only fades. This was an explicit request — check it when
-  adding any new control.
+Reusable pieces: the `button` and `underline` mixins, `.section` + `.section-head` (heading plus
+optional `All 14 →` link), `.rows` + `.row` (year / title / meta, or `.row--two`), `.cards`, `.prose`
+(markdown), and `.gallery`.
 
-Reusable pieces: `.section` + `.section-head` (heading plus optional `All 14 →` link), `.rows` +
-`.row` (52px year / flexible middle / right meta, or `.row--two` for 1fr auto), `.cards` (three
-across, 1px gaps showing through as rules), `.prose` (blog posts and markdown pages), and
-`.gallery` for images in posts (see "Images in a post").
+Code blocks are colored by `highlight/fjord-light.json`, a VS Code-format theme that `config.toml`
+loads through `extra_themes`. Zola turns it into `public/giallo.css`.
 
-## Animation
+## Scripts and motion
 
-GSAP 3.13, **self-hosted** at `static/js/gsap.min.js` and loaded `defer` — a CDN copy was silently
-blocked by shield-style content blockers, which turned every animation off with no error.
+There is no JavaScript library. Three small scripts: the menu toggle in `base.html`, the venue filter
+in `publications.html`, and `static/js/post.js` (gallery lightbox and reduced-motion video handling),
+which only posts load.
 
-`window.siteMotion()` (defined in `base.html`) returns the GSAP object, or `null` when GSAP is
-missing or `prefers-reduced-motion: reduce` is set. **Every caller must treat `null` as "just set the
-final state."** All animation is progressive enhancement; the site is fully functional without it.
+All movement is CSS, inside `prefers-reduced-motion: no-preference` in `style.scss`. There is
+deliberately **no page-load entrance animation**; one existed and was removed by preference.
 
-Currently animated: press feedback (tiles and gallery thumbnails scale to 0.985, chips nudge 1px),
-the mobile menu's staggered open, rows fading in when the venue filter changes, and the gallery
-lightbox fading in and between images. Under reduced motion, `base.html` also stops every
-`video[autoplay]` on its poster frame and gives it controls. There is deliberately **no
-page-load entrance animation** — one existed and was removed by preference. Do not add it back.
+The page must work without JavaScript, so scripts *hide* things rather than show them:
 
-## No-JS invariants
-
-Two things depend on JavaScript to *hide* rather than to show, so the page degrades correctly:
-
-- The directory ships **open**; the script closes it on load. Without JS, mobile visitors keep the
-  navigation.
-- The venue filter chip row ships with `hidden`; the script reveals it. Without JS, every paper shows
-  and there is no dead UI.
-
-Keep that polarity for anything new. The gallery lightbox follows it from the other side: each
-thumbnail is a plain link to its full image, and the `<dialog>` is only built by the script on the
-first click, so a no-JS page has working links and no dead UI.
+- The directory ships **open** and the menu script closes it.
+- The venue filter ships with `hidden` and its script reveals it.
+- Each gallery thumbnail is a plain link to its full image; the `<dialog>` is built on first click.
 
 ## Head metadata, headings, and the 404
 
@@ -211,9 +150,8 @@ is no text and no font dependency in the file now. To restyle the letters, set t
 outlines, and paste the paths back; never reintroduce a `<text>` element.
 
 **Exactly one `<h1>` per page.** Every page but the home page opens with one in its content block, so
-the masthead wordmark is a plain link there. The home page has no other candidate, so `base.html`
-wraps the wordmark in an `<h1 class="wordmark-head">` when `current_path == "/"`; `.wordmark-head`
-exists only to zero out the margin and inherit the type, so the two forms look identical.
+the masthead `.wordmark` is a `<div>` there. The home page has no other candidate, so `base.html`
+makes it the `<h1>` when `current_path == "/"`.
 
 `templates/404.html` is what GitHub Pages serves for any unresolved path. Because it renders at
 *arbitrary* URLs, every link and asset reference that reaches it must be root-relative — which the
@@ -245,17 +183,13 @@ All structured content is TOML in `data/`, loaded with `load_data`.
   carries a page count and the venue's long name, which the data does not.
 - **`news.toml`** — `short` ("Aug 25") for the rail's date column, `date` for the long form, `text`
   in markdown.
-- **`directory.toml`** — the "I'm looking for…" destinations: `label`, `url`, optional `hint`. Order
-  here is order on the page, with one convention: **everything that sends the visitor off the site
-  goes last**. Those tiles carry the box-and-arrow icon instead of the hover arrow, and unlike the
-  arrow it is visible at rest — a hover-only mark is nothing on a phone, which is where the directory
-  doubles as the menu. Off-site is detected from a `http`-prefixed `url`; set `offsite = true` to
-  claim a tile that is off-site in spirit but not in URL, which today means `/scaup/` alone. That
-  flag governs the icon and the ordering only — `target="_blank"` still keys off the real URL, so the
-  lab opens in the same tab. It is deliberately **not** named `external`: `rail.toml` already uses
-  that key on its links, including a local `/resume.pdf`, to mean "open in a new tab", which is the
-  narrower thing. Adding an entry with no matching page will fail `make check`.
-- **`rail.toml`** — recruiting line, email block copy, "Also here" links, closing note. Top-level
+- **`directory.toml`** — the "I'm here for…" destinations: `label` and `url`. Order here is order on
+  the page, with one convention: **everything that sends the visitor off the site goes last**. Those
+  carry the external-link icon. Off-site is detected from a `http`-prefixed `url`; set
+  `offsite = true` for one that is off-site in spirit but not in URL, which today means `/scaup/`
+  alone. That flag only adds the icon; `target="_blank"` still keys off the real URL. It is **not**
+  named `external` because `rail.toml` already uses that to mean "open in a new tab".
+- **`rail.toml`** — recruiting line, email block copy, links, closing note. Top-level
   scalars must stay above the `[email]` table and `[[links]]` array or TOML reads them as part of it.
 - **`talks.toml`** — one flat `[[items]]` list: `title`, `venue`, optional `with` and `[[items.links]]`, plus `invited` (`true`/`false`,
   set explicitly on every talk; mirrors the "Invited" tag in the resume and renders as "· Invited" in
@@ -297,9 +231,8 @@ static/img/scaup-favicon.svg  the bird's head on a white tile, for the tab icon
 
 The favicon is a hand-cut derivative of `scaup.svg`, not a copy of it. The whole bird is an
 illegible smudge at 16px, so it crops to the head — the dark crown, the blue-grey bill and the
-yellow eye are what survive — inside a 512-square white tile with `rx="96"` corners. Rounded corners
-are forbidden in the main site's *layout* but are the convention for a tab icon, which is why both
-favicons have them.
+yellow eye are what survive — inside a 512-square white tile with `rx="96"` corners, the same tile
+shape as the main favicon.
 
 Two edits from the source, both deliberate: the viewBox is `1040 190 330 330` on a nested `<svg>`
 (the outer one stays `0 0 512 512` so the tile and clip path are in round numbers), and the
@@ -311,7 +244,7 @@ artwork ever changes, re-cut it by hand. Only `/scaup/` links it; the main site 
 Adding a page is `content/scaup/whatever.md` with a title — `page_template` on the section routes it
 to the sub-site shell automatically, so no `template =` in the front matter.
 
-**The main site's house rules do not apply here.** Rounded corners (10px on photos, 12px on cards), a
+**Fjord does not apply here.** The corner sizes (10px on photos, 12px on cards), a
 hover shadow on the Connections cards, and IBM Plex Mono for the small labels are all load-bearing
 parts of the imported design. Do not normalize them toward `style.scss`. Colors are `--sc-`-prefixed
 custom properties on `:root`; `scaup.css` is only ever loaded on `/scaup/`, so that is safe.
@@ -346,8 +279,8 @@ date = 2026-04-17
 
 Add `aliases = ["/old/path.html"]` when replacing a legacy URL. Add `featured = true` under `[extra]`
 to put the post on the home page — a new post does **not** appear there on its own. Code blocks are highlighted with
-class-based markup against `public/giallo.css`, which Zola generates and `base.html` links **before**
-`style.css` so the prose rules still own the `<pre>` container.
+class-based markup against `public/giallo.css`, which `base.html` links **before** `style.css` so the
+prose rules still own the `<pre>` container.
 
 Two things about a post's opening, because the first ~180 characters of the body get reused three
 ways — the `/blog/` row summary, the home page card, and the post's `meta description` / `og:description`:
@@ -370,7 +303,7 @@ Post images live in `static/img/`, in a folder per post when there are several
 (`static/img/3d-printer/`). A folder under `content/blog/` is **not** published: the blog is a
 section, not a set of page bundles.
 
-- **Animation**: use a muted, looping MP4, not a GIF —
+- **Animated clips**: use a muted, looping MP4, not a GIF —
   `<video src="…" poster="…" autoplay loop muted playsinline aria-label="…"></video>`. It is a
   fraction of the size and much sharper. `aria-label` stands in for `alt`, and the poster is the first
   frame (`ffmpeg -i x.mp4 -frames:v 1 poster.jpg`).
@@ -406,22 +339,23 @@ config.toml              base URL, author, footer. No nav — that lives in data
 data/                    structured content, loaded by templates
 content/                 markdown; _index.md is the home lede, blog/ the posts
 templates/
-  base.html              shell, masthead, rail include, menu toggle, siteMotion
+  base.html              shell, masthead, rail include, footer, menu toggle
   index.html             home
   publications.html      full list + venue filter
   blog-list.html, blog-page.html, page.html, redirect.html
   404.html               what GitHub Pages serves for an unresolved path
   scaup/                 the SCAUP Lab sub-site: its own base.html, no inheritance
   partials/
-    rail.html            email, news, "Also here"
-    directory.html       the "I'm looking for…" nav / mobile menu
+    rail.html            email, news, links
+    directory.html       the "I'm here for…" nav / mobile menu
     paper-row.html       shared by index.html and publications.html; expects `paper`
     talk-row.html        shared by index.html and publications.html; expects `item`
+highlight/               the code block theme
 sass/
-  _tokens.scss           colors, layout vars
+  _tokens.scss           fonts, Fjord tokens, the .night theme, layout sizes
   style.scss             everything else
   scaup.scss             the sub-site, standalone → public/scaup.css
-static/                  copied verbatim: img/, papers/, slides/, js/gsap.min.js, CNAME
+static/                  copied verbatim: img/, papers/, slides/, fonts/, js/post.js, CNAME
 resume/                  resume.tex → static/resume.pdf at build time
 ```
 

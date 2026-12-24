@@ -1,45 +1,48 @@
 {% extends "base.html" %}
 
-{# Blog posts read on white in a single column: no masthead, no rail, and the
-   directory after the content. See "Blog posts" in CLAUDE.md. #}
+{# A post is one column: a night title band, the text, then the directory. It
+   has no masthead and no rail. #}
 {% block body_class %}is-blog{% endblock %}
-{% block masthead %}{% endblock %}
-{% block rail %}{% endblock %}
+{% block preload %}{% endblock %}
 
-{% block content %}
-  <a class="post-back" href="/">&larr; Back to {{ config.title }}&rsquo;s site</a>
-
-  <article class="section" itemscope itemtype="https://schema.org/BlogPosting">
-    {# Not a .section-head: a post's title is the page's headline, so it gets
-       its own size, and the date sits above the rule rather than below it. #}
-    <header class="post-head">
-      <h1 itemprop="name headline">{{ page.title }}</h1>
-      <div class="post-head-meta">
-        <time class="post-meta" datetime="{{ page.date | date(format="%Y-%m-%dT%H:%M:%S+00:00") }}" itemprop="datePublished">{{ page.date | date(format="%b %-d, %Y") }}</time>
-        <a class="section-more" href="/blog/">All posts &rarr;</a>
+{% block page %}
+  <main id="main" itemscope itemtype="https://schema.org/BlogPosting">
+    <header class="post-head night">
+      <div class="wrap">
+        <nav class="post-nav" aria-label="Back">
+          <a href="/">&larr; {{ config.title }}</a>
+          <a href="/blog/">All posts &rarr;</a>
+        </nav>
+        <h1 itemprop="name headline">{{ page.title }}</h1>
+        <time datetime="{{ page.date | date(format="%Y-%m-%dT%H:%M:%S+00:00") }}" itemprop="datePublished">{{ page.date | date(format="%b %-d, %Y") }}</time>
       </div>
     </header>
 
-    <div class="prose prose--measure" itemprop="articleBody">
-      {{ page.content | safe }}
+    <div class="wrap post-body">
+      <div class="prose" itemprop="articleBody">
+        {{ page.content | safe }}
+      </div>
     </div>
+  </main>
 
-    {% if page.extra.math %}
-      <script>
-        window.MathJax = {
-          tex: {
-            inlineMath: [["$", "$"]],
-            displayMath: [["$$", "$$"]],
-            processEscapes: true
-          },
-          options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] }
-        };
-      </script>
-      <script id="MathJax-script" async
-              src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
-    {% endif %}
-  </article>
+  <div class="wrap">
+    {% set directory_footer = true %}
+    {% include "partials/directory.html" %}
+  </div>
 
-  {% set directory_footer = true %}
-  {% include "partials/directory.html" %}
-{% endblock content %}
+  <script src="/js/post.js" defer></script>
+  {% if page.extra.math %}
+    <script>
+      window.MathJax = {
+        tex: {
+          inlineMath: [["$", "$"]],
+          displayMath: [["$$", "$$"]],
+          processEscapes: true
+        },
+        options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] }
+      };
+    </script>
+    <script id="MathJax-script" async
+            src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+  {% endif %}
+{% endblock page %}

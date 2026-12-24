@@ -18,20 +18,18 @@
 
     {# Hidden until the script enables it, so a no-JS visitor sees every paper. #}
     <div class="filters" id="venue-filter" hidden>
-      <span class="filter-label">Filter by venue</span>
+      <span>Filter by venue</span>
+      <span aria-live="polite"><span id="venue-shown">{{ major_count }}</span> of {{ major_count }} shown</span>
       <div class="chips">
-        <button class="chip is-on" type="button" data-venue="all" aria-pressed="true">
+        <button class="chip" type="button" data-venue="all" aria-pressed="true">
           All <span class="chip-count">{{ major_count }}</span>
         </button>
         {% for venue in pubs.venues %}
           <button class="chip" type="button" data-venue="{{ venue }}" aria-pressed="false">
-            {{ venue }}
-            <span class="chip-count">{{ by_venue[venue] | length }}</span>
+            {{ venue }} <span class="chip-count">{{ by_venue[venue] | length }}</span>
           </button>
         {% endfor %}
       </div>
-      <span class="filter-meta">
-        <b id="venue-shown">{{ major_count }}</b> / {{ major_count }} shown</span>
     </div>
 
     <div class="rows" id="paper-rows">
@@ -39,7 +37,6 @@
         {% include "partials/paper-row.html" %}
       {% endfor %}
     </div>
-    <p class="empty" id="venue-empty" hidden>No papers match that venue.</p>
   </section>
 
   <section class="section">
@@ -93,73 +90,32 @@
   <script>
     (function () {
       var bar = document.getElementById('venue-filter');
-      var list = document.getElementById('paper-rows');
       var shown = document.getElementById('venue-shown');
-      var empty = document.getElementById('venue-empty');
-      if (!bar || !list) 
-        return;
-      
-      var rows = Array
-        .prototype
-        .slice
-        .call(list.querySelectorAll('[data-venue]'));
-      var chips = Array
-        .prototype
-        .slice
-        .call(bar.querySelectorAll('.chip'));
+      var rows = document.querySelectorAll('#paper-rows .row');
+      var chips = bar.querySelectorAll('.chip');
       var active = 'all';
       bar.hidden = false;
 
       function apply(venue) {
         // Clicking the active chip resets to All.
-        active = venue === active
-          ? 'all'
-          : venue;
+        active = venue === active ? 'all' : venue;
         var count = 0;
-        var revealed = [];
         rows.forEach(function (row) {
-          var match = active === 'all' || row.getAttribute('data-venue') === active;
-          if (match && row.hidden) 
-            revealed.push(row);
+          var match = active === 'all' || row.dataset.venue === active;
+          // Fades in only the rows this click brought back.
+          row.classList.toggle('is-new', match && row.hidden);
           row.hidden = !match;
-          if (match) 
-            count += 1;
-          }
-        );
-
-        var g = window.siteMotion
-          ? window.siteMotion()
-          : null;
-        if (g && revealed.length) {
-          g.fromTo(revealed, {
-            opacity: 0,
-            y: -3
-          }, {
-            opacity: 1,
-            y: 0,
-            duration: 0.25,
-            stagger: 0.02,
-            ease: 'power2.out',
-            clearProps: 'opacity,transform'
-          });
-        }
+          if (match) count += 1;
+        });
         chips.forEach(function (chip) {
-          var on = chip.getAttribute('data-venue') === active;
-          chip
-            .classList
-            .toggle('is-on', on);
-          chip.setAttribute(
-            'aria-pressed', on
-            ? 'true'
-            : 'false');
+          chip.setAttribute('aria-pressed', chip.dataset.venue === active);
         });
         shown.textContent = count;
-        empty.hidden = count !== 0;
       }
 
       chips.forEach(function (chip) {
         chip.addEventListener('click', function () {
-          apply(chip.getAttribute('data-venue'));
+          apply(chip.dataset.venue);
         });
       });
     })();

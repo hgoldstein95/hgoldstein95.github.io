@@ -1,6 +1,30 @@
 @import "tokens";
 
-/* ---------------------------------------------------------------- reset */
+/* Links underline at 1px and thicken on hover, everywhere. */
+@mixin underline {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+@mixin button {
+    border-radius: var(--radius-md);
+    background: var(--button);
+    color: #fff;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background-color 0.15s, color 0.15s;
+
+    &:hover {
+        background: var(--water);
+        color: var(--on-accent);
+    }
+}
+
+/* ----------------------------------------------------------------- base */
 
 *,
 *::before,
@@ -14,12 +38,14 @@ html {
 }
 
 body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
     margin: 0;
-    background: var(--paper);
+    background: var(--page);
     color: var(--ink);
-    font-family: Archivo, "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-size: 16px;
-    line-height: 1.55;
+    font: 400 17px/1.55 var(--font-sans);
+    -webkit-font-smoothing: antialiased;
 }
 
 h1,
@@ -36,20 +62,35 @@ img {
     max-width: 100%;
 }
 
-/* Any author `display` beats the UA's `[hidden]` rule, so the venue filter
-   could not hide `.row`. */
+/* An author `display` would otherwise beat the UA's `[hidden]` rule. */
 [hidden] {
     display: none !important;
 }
 
 a {
-    color: var(--accent);
-    text-decoration: none;
+    @include underline;
+    color: var(--water);
+
+    &:hover {
+        text-decoration-thickness: 2px;
+    }
+}
+
+/* Footnote marks must not push their line apart. */
+sup {
+    line-height: 0;
 }
 
 button {
     font: inherit;
     color: inherit;
+    cursor: pointer;
+}
+
+:focus-visible {
+    outline: 3px solid var(--copper);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
 }
 
 .skip-link {
@@ -61,405 +102,257 @@ button {
         top: 8px;
         z-index: 10;
         padding: 8px 12px;
-        background: #fff;
-        border: 1px solid var(--ink);
-        color: var(--ink);
+        border-radius: var(--radius-md);
+        background: var(--page);
     }
 }
 
-:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-}
-
-/* ---------------------------------------------------------------- shell */
-
-.shell {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr var(--rail-w);
-    grid-template-areas:
-        "head rail"
-        "main rail";
-    /* Explicit: with `auto` rows, grid splits the rail's viewport height across
-       both rows it spans and inflates the header. */
-    grid-template-rows: auto 1fr;
-    align-content: start;
-    max-width: var(--shell-max);
-    min-height: 100vh;
-    margin: 0 auto;
-}
-
-/* The rail's panel stripe, painted full-height behind the sticky rail. */
-.shell::after {
-    content: "";
+.sr-only {
     position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: var(--rail-w);
-    background: var(--panel);
-    border-left: 1px solid var(--hair);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
-.masthead {
-    grid-area: head;
-    padding: 40px var(--main-pad-x) 0;
-    min-width: 0;
+/* --------------------------------------------------------------- layout */
+
+.wrap {
+    width: 100%;
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: 0 var(--gutter);
 }
 
-.content {
-    grid-area: main;
-    display: flex;
-    flex-direction: column;
-    padding: 0 var(--main-pad-x) 48px;
-    min-width: 0;
+.is-blog .wrap {
+    max-width: var(--wrap-post);
 }
 
-.content-body {
+.layout {
     flex: 1 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--rail);
+    gap: 40px;
+    align-items: start;
+    padding-top: 48px;
 }
 
-/* Held at exactly a viewport so `.rail-links` can sit on the bottom edge. */
-.rail {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    grid-area: rail;
-    align-self: start;
-    min-height: 100vh;
-    max-height: 100vh;
-    overflow-y: auto;
-    padding: 34px var(--rail-pad-x) 36px;
+.section+.section {
+    margin-top: 44px;
+}
+
+.footer {
     display: flex;
-    flex-direction: column;
-    gap: 28px;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 56px;
+    padding-top: 16px;
+    padding-bottom: 32px;
+    font-size: 14px;
+    color: var(--ink-soft);
+
+    a {
+        color: inherit;
+    }
 }
 
 /* ------------------------------------------------------------- masthead */
 
 .masthead {
-    display: flex;
-    flex-direction: column;
+    padding: 28px 0 32px;
+
+    .wrap {
+        display: flex;
+        flex-direction: column;
+    }
 }
 
-.masthead-bar {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
+.masthead-bar,
 .masthead-id {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 18px;
     min-width: 0;
-    color: inherit;
 }
 
 .portrait {
-    width: 84px;
-    height: 84px;
     flex: none;
-    border: 1px solid var(--border);
+    display: block;
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-md);
     object-fit: cover;
     object-position: 50% 20%;
-    display: block;
-}
-
-/* Only the home page wraps the wordmark in an <h1>; it must look identical to
-   the plain link every other page carries. */
-.wordmark-head {
-    margin: 0;
-    font-size: inherit;
-    font-weight: inherit;
-    line-height: inherit;
 }
 
 .wordmark {
-    display: block;
-    font-size: 27px;
-    font-weight: 600;
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
     line-height: 1.1;
-    letter-spacing: -0.03em;
-    color: var(--ink);
+    letter-spacing: -0.02em;
 
-    &:hover {
-        color: var(--accent);
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    a:hover {
+        color: var(--water);
     }
 }
 
 .affiliation {
     margin-top: 4px;
-    font-size: 13.5px;
+    font-size: 15px;
     line-height: 1.4;
-    color: var(--mute);
+    color: var(--ink-soft);
 
     a {
         color: inherit;
-        border-bottom: 1px solid var(--border);
-    }
-
-    a:hover {
-        color: var(--accent);
-        border-bottom-color: var(--accent);
     }
 }
 
-.affiliation-short {
-    display: none;
-}
-
+.affiliation-short,
 .menu-toggle {
     display: none;
 }
 
 .lede {
-    margin-top: 16px;
-    font-size: 16px;
-    line-height: 1.55;
-    color: var(--body);
+    margin-top: 32px;
+    font-size: clamp(18px, 1.8vw, 20px);
+    line-height: 1.45;
     text-wrap: pretty;
-
-    p+p {
-        margin-top: 12px;
-    }
 }
 
-/* Negative margins bleed the band through the main column's gutters, so the
-   horizontal values have to track --main-pad-x. */
-.about {
-    margin: 32px calc(var(--main-pad-x) * -1) 0;
-    padding: 22px var(--main-pad-x) 24px;
-    background: #fff;
-    border-top: 1px solid var(--hair);
-    border-bottom: 1px solid var(--hair);
+/* The home page introduces the person; every other page only signs itself. */
+@media (min-width: 641px) {
+    .is-home {
+        .masthead {
+            padding: 56px 0;
+        }
 
-    .lede {
-        margin-top: 13px;
+        .masthead-id {
+            gap: 28px;
+        }
+
+        .portrait {
+            width: 112px;
+            height: 112px;
+            border-radius: var(--radius-lg);
+        }
+
+        .wordmark {
+            font-size: clamp(38px, 4.6vw, 52px);
+            line-height: 1;
+            letter-spacing: -0.03em;
+        }
+
+        .affiliation {
+            margin-top: 12px;
+            font-size: 17px;
+        }
+    }
+
+    /* The directory follows the lede. In the DOM it comes first, because on a
+       phone it is the menu and opens directly under its button. */
+    .masthead .directory {
+        order: 1;
     }
 }
 
 /* ------------------------------------------------------------ directory */
 
-/* Blog posts read on white. The rail keeps its panel stripe. */
-body.is-blog {
-    background: #fff;
-}
-
-/* Posts are one column, no masthead and no rail, held to the prose measure
-   so the title, rule and footer line up with the text. The selector outranks
-   the 900px block's `.shell`, so this holds at every width. */
-.is-blog .shell {
-    grid-template-columns: 1fr;
-    grid-template-areas: "main";
-    grid-template-rows: 1fr;
-    max-width: calc(68ch + 2 * var(--main-pad-x));
-}
-
-.is-blog .shell::after {
-    display: none;
-}
-
-/* No masthead, so the content takes over its top padding. */
-.is-blog .content {
-    padding-top: 40px;
-}
-
-.post-back {
-    display: inline-block;
-    margin-bottom: 28px;
-    font-size: 13px;
-    color: var(--mute);
-
-    &:hover {
-        color: var(--accent);
-    }
-}
-
-/* The back link is the first child now, so the article's own margin would
-   stack on it. */
-.post-back+.section {
-    margin-top: 0;
-}
-
-/* After the post rather than in the masthead: always open, and set off from
-   the content by the section rule its heading already carries. */
-.directory--footer {
-    margin-top: 56px;
-}
-
 .directory {
-    margin-top: 30px;
+    margin-top: 24px;
 
-    .section-head {
-        margin-bottom: 11px;
+    h2 {
+        margin-bottom: 10px;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.35;
     }
+}
+
+.is-home .directory {
+    margin-top: 32px;
 }
 
 .directory-list {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .directory-item {
+    @include button;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    background: #fff;
-    color: var(--ink);
-    transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+    min-height: 44px;
+    padding: 8px 15px;
 
-    &:hover {
-        border-color: var(--accent);
-        color: var(--accent);
-        background: var(--wash);
+    /* The page you are on: an outline, so it reads as already chosen. */
+    &[aria-current] {
+        background: none;
+        color: var(--ink);
+        box-shadow: inset 0 0 0 1.5px var(--border-strong);
     }
 
-    &[aria-current="page"] {
-        border-color: var(--ink);
-        background: var(--panel);
+    svg {
+        flex: none;
+        display: block;
     }
 }
 
-.directory-end {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    white-space: nowrap;
+/* After a post, on the light page. */
+.directory--footer {
+    margin-top: 56px;
+    padding-top: 28px;
+    border-top: 1px solid var(--border);
 }
 
-/* The arrow holds its 12px whatever the state, so a tile never resizes. */
-.directory-go {
-    display: inline-block;
-    width: 12px;
-    color: var(--accent);
-    opacity: 0;
-    transform: translateX(-4px);
-    transition: opacity 0.18s ease, transform 0.18s ease;
-}
-
-.directory-item:hover .directory-go,
-.directory-item:focus-visible .directory-go {
-    opacity: 1;
-    transform: translateX(0);
-}
-
-/* A tile that leaves the site says so at rest — the mark is the point, and a
-   hover-only one is invisible on a touch screen. Muted until hovered so it
-   reads as a label rather than as the accent arrow the other tiles reveal.
-   It occupies the same 12px slot as the arrows, so no tile changes size. */
-.directory-item--offsite .directory-go {
-    display: inline-flex;
-    align-items: center;
-    height: 19px; /* .directory-label's line box: 16px × 1.2 */
-    color: var(--mute);
-    opacity: 1;
-    transform: translateX(0);
-}
-
-.directory-item--offsite:hover .directory-go,
-.directory-item--offsite:focus-visible .directory-go {
-    color: var(--accent);
-    transform: translateX(3px);
-}
-
-.directory-icon {
-    display: block;
-    overflow: visible; /* square caps put half a stroke past the viewBox */
-}
-
-/* The icon is the only cue that a tile goes off-site, and it is aria-hidden;
-   this is the same fact for a screen reader. */
-.directory-away {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border: 0;
-}
-
-/* The current page's tile links home; its back arrow always shows, since there
-   is no hover on a touch screen to reveal it. */
-.directory-item[aria-current="page"] .directory-go {
-    opacity: 1;
-    transform: translateX(0);
-}
-
-.directory-item[aria-current="page"]:hover .directory-go,
-.directory-item[aria-current="page"]:focus-visible .directory-go {
-    transform: translateX(-4px);
-}
-
-.directory-label {
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-}
-
-.directory-hint {
-    font-size: 12.5px;
-    line-height: 1.3;
-    color: var(--mute);
-    white-space: nowrap;
-}
-
-/* -------------------------------------------------------- section heads */
-
-.section {
-    margin-top: 40px;
-}
+/* ------------------------------------------------------------- headings */
 
 .section-head {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: 16px;
-    padding-bottom: 7px;
-    border-bottom: 1px solid var(--ink);
+    margin-bottom: 12px;
 
-    h2,
     h1 {
-        font-size: 16px;
-        font-weight: 600;
-        line-height: 1.3;
+        font-size: clamp(30px, 4vw, 38px);
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.018em;
+    }
+
+    h2 {
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.25;
         letter-spacing: -0.01em;
-        color: var(--ink);
     }
 }
 
 .section-more {
-    font-size: 13px;
-    line-height: 1.3;
-    color: var(--mute);
+    font-size: 15px;
+    font-weight: 600;
     white-space: nowrap;
+    text-decoration: none;
 
     &:hover {
-        color: var(--accent);
+        @include underline;
     }
 }
 
-/* ---------------------------------------------------------------- rows */
+/* ----------------------------------------------------------------- rows */
 
 .rows {
-    display: flex;
-    flex-direction: column;
-}
-
-.sub-label {
-    margin: 20px 0 2px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--mute);
+    border-top: 1px solid var(--border);
 }
 
 .row {
@@ -467,57 +360,51 @@ body.is-blog {
     grid-template-columns: 52px 1fr auto;
     gap: 20px;
     align-items: baseline;
-    padding: 15px 4px;
-    border-bottom: 1px solid var(--hair);
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border);
     color: var(--ink);
+    text-decoration: none;
 }
 
 .row--two {
     grid-template-columns: 1fr auto;
-    padding: 12px 4px;
-}
-
-a.row:hover {
-    background: var(--panel);
-    color: var(--accent);
-}
-
-.row-year {
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.4;
-    color: var(--mute);
-    font-variant-numeric: tabular-nums;
 }
 
 .row-title {
     display: block;
     font-size: 18px;
-    font-weight: 500;
+    font-weight: 700;
     line-height: 1.3;
-    letter-spacing: -0.02em;
     text-wrap: pretty;
+}
+
+a.row:hover .row-title {
+    @include underline;
+    color: var(--water);
+}
+
+.row-year,
+.row-sub,
+.row-meta,
+.row-links {
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--ink-soft);
+}
+
+.row-year,
+.row-meta {
+    font-variant-numeric: tabular-nums;
 }
 
 .row-sub {
     display: block;
     margin-top: 4px;
-    font-size: 13px;
-    line-height: 1.4;
-    color: var(--mute);
     text-wrap: pretty;
-}
-
-a.row-title:hover {
-    color: var(--accent);
 }
 
 .row-meta {
-    font-size: 13px;
-    line-height: 1.4;
-    color: var(--mute);
     text-align: right;
-    text-wrap: pretty;
 }
 
 .row-venue {
@@ -527,144 +414,208 @@ a.row-title:hover {
 
 .row-links {
     display: flex;
-    gap: 12px;
-    margin-top: 6px;
     justify-content: flex-end;
-    font-size: 13px;
+    gap: 12px;
+}
 
-    a {
-        color: var(--mute);
-        border-bottom: 1px solid var(--border);
-    }
-
-    a:hover {
-        color: var(--accent);
-        border-bottom-color: var(--accent);
-    }
+.row-meta .row-links {
+    margin-top: 6px;
 }
 
 .award {
     display: inline-block;
     margin-left: 8px;
-    padding: 1px 6px;
-    border: 1px solid var(--accent);
-    color: var(--accent);
-    font-size: 12.5px;
-    font-weight: 500;
-    letter-spacing: 0.01em;
-    vertical-align: 2px;
+    padding: 2px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--copper-tint);
+    color: var(--copper);
+    font-size: 14px;
+    font-weight: 600;
+    vertical-align: 1px;
     white-space: nowrap;
 }
 
 /* --------------------------------------------------------- venue filter */
 
 .filters {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 18px;
-    align-items: center;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--hair);
-}
-
-.filter-label {
-    font-size: 13px;
-    color: var(--mute);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin: 20px 0;
+    font-size: 15px;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
 }
 
 .chips {
+    flex-basis: 100%;
     display: flex;
     flex-wrap: wrap;
-    gap: 16px;
+    gap: 6px;
 }
 
-/* Weight stays 500 in every state: switching weights on click would resize the
-   chip and shove its neighbours sideways. */
+/* Only colors change when a chip is chosen, so the row never reflows. */
 .chip {
-    padding: 3px 0;
+    min-height: 34px;
+    padding: 4px 12px;
     border: 0;
-    border-bottom: 1px solid transparent;
-    background: none;
-    font-size: 13px;
-    font-weight: 500;
+    border-radius: var(--radius-pill);
+    background: var(--panel);
     color: var(--ink);
-    cursor: pointer;
-    transition: color 0.18s ease, border-color 0.18s ease;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+    transition: background-color 0.15s, color 0.15s;
 
     &:hover {
-        border-bottom-color: var(--ink);
+        background: var(--border);
     }
 
-    &.is-on {
-        color: var(--accent);
-        border-bottom-color: var(--accent);
+    &[aria-pressed="true"] {
+        background: var(--button);
+        color: #fff;
     }
 }
 
 .chip-count {
-    margin-left: 4px;
-    font-size: 12.5px;
-    color: var(--mute);
-    font-variant-numeric: tabular-nums;
+    margin-left: 3px;
+    font-weight: 400;
 }
 
-.chip.is-on .chip-count {
-    color: var(--accent);
+/* ---------------------------------------------------------------- cards */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
 }
 
-.filter-meta {
-    font-size: 12.5px;
-    color: var(--mute);
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px;
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+    color: var(--ink);
+    text-decoration: none;
 
-    b {
-        font-weight: 600;
-        color: var(--ink);
+    &:hover .card-title {
+        text-decoration-thickness: 2px;
     }
 }
 
-.empty {
-    padding: 32px 0;
-    text-align: center;
-    font-size: 13px;
-    color: var(--mute);
+.card-title {
+    @include underline;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--water);
+    text-wrap: pretty;
+}
+
+.card-date {
+    font-size: 14px;
+    color: var(--ink-soft);
+}
+
+.card-snippet {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+}
+
+/* ----------------------------------------------------------------- rail */
+
+.rail {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 24px;
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+    font-size: 15px;
+    line-height: 1.5;
+
+    h2 {
+        margin-bottom: 10px;
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 1.35;
+    }
+
+    p {
+        margin-top: 10px;
+        text-wrap: pretty;
+    }
+}
+
+.rail-note {
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: var(--page);
+    font-weight: 600;
+}
+
+.rail-email {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.rail-soft {
+    font-size: 14px;
+    color: var(--ink-soft);
+}
+
+.news {
+    display: grid;
+    gap: 14px;
+}
+
+.news-date {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-soft);
+}
+
+.links-list {
+    display: grid;
+    justify-items: start;
+    gap: 7px;
 }
 
 /* ---------------------------------------------------------------- prose */
 
 .prose {
-    font-size: 16px;
-    line-height: 1.6;
-    color: var(--body);
-
     >*+* {
         margin-top: 16px;
     }
 
+    h2,
+    h3 {
+        font-family: var(--font-sans);
+        font-weight: 700;
+        text-wrap: balance;
+    }
+
     h2 {
-        margin-top: 32px;
-        padding-bottom: 7px;
-        border-bottom: 1px solid var(--ink);
-        font-size: 16px;
-        font-weight: 600;
-        color: var(--ink);
+        margin-top: 40px;
+        font-size: 24px;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
     }
 
     h3 {
-        margin-top: 24px;
-        font-size: 15px;
-        font-weight: 600;
-        color: var(--ink);
-    }
-
-    a {
-        border-bottom: 1px solid var(--accent-soft);
+        margin-top: 28px;
+        font-size: 19px;
+        line-height: 1.35;
     }
 
     ul,
     ol {
-        padding-left: 22px;
+        padding-left: 24px;
     }
 
     li+li {
@@ -672,59 +623,87 @@ a.row-title:hover {
     }
 
     blockquote {
-        padding-left: 14px;
-        border-left: 2px solid var(--border);
-        color: var(--mute);
+        margin-left: 0;
+        margin-right: 0;
+        padding-left: 18px;
+        border-left: 3px solid var(--border);
+        color: var(--ink-soft);
     }
 
     img,
     video {
         display: block;
         max-width: 100%;
-        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+    }
+
+    /* An ornament in a heading stays on its line. */
+    h2 img,
+    h3 img {
+        display: inline-block;
+        vertical-align: middle;
+    }
+
+    iframe {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+        border-radius: var(--radius-md);
     }
 
     code {
-        padding: 1px 4px;
+        padding: 0.1em 0.35em;
+        border-radius: var(--radius-sm);
         background: var(--panel);
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 13.5px;
+        font-family: var(--font-mono);
+        font-size: 0.84em;
     }
 
     pre {
-        padding: 14px;
+        padding: 14px 16px;
+        border-radius: var(--radius-md);
         background: var(--panel);
-        border: 1px solid var(--hair);
         overflow-x: auto;
-        font-size: 13px;
+        font-size: 14.5px;
+        line-height: 1.6;
 
         code {
             padding: 0;
             background: none;
+            font-size: inherit;
         }
     }
 
     table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 14px;
+        font-family: var(--font-sans);
+        font-size: 16px;
     }
 
-    td,
-    th {
-        padding: 8px 10px;
-        border-bottom: 1px solid var(--hair);
+    th,
+    td {
+        padding: 9px 14px 9px 0;
+        border-bottom: 1px solid var(--border);
         text-align: left;
+        vertical-align: top;
+    }
+
+    th {
+        border-bottom: 2px solid var(--ink);
     }
 
     hr {
+        margin: 32px 0;
         border: 0;
-        border-top: 1px solid var(--hair);
+        border-top: 1px solid var(--border);
     }
 
     .footnote-definition {
-        font-size: 13.5px;
-        color: var(--mute);
+        font-size: 16px;
+        line-height: 1.5;
+        color: var(--ink-soft);
 
         p {
             display: inline;
@@ -737,42 +716,65 @@ a.row-title:hover {
     }
 }
 
-/* Calls to action that lead out of a post, to its code or a demo. Filled with
-   the accent so they stand apart from the white directory tiles; nested to
-   outrank the link color and underline on `.prose a`. */
+/* ----------------------------------------------------------- blog posts */
+
+/* Long reading is in the serif; everything around it stays in the sans. */
+.is-blog .prose {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    line-height: 1.65;
+}
+
+.post-head {
+    padding: 28px 0 44px;
+
+    h1 {
+        margin-top: 40px;
+        font-size: clamp(32px, 5.4vw, 46px);
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+    }
+
+    time {
+        display: block;
+        margin-top: 14px;
+        color: var(--ink-soft);
+    }
+}
+
+.post-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 15px;
+    font-weight: 600;
+
+    a:not(:hover) {
+        text-decoration: none;
+    }
+}
+
+.post-body {
+    flex: 1 0 auto;
+    padding-top: 36px;
+}
+
+/* Calls to action that lead out of a post, to its code or a demo. */
 .prose .post-links {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
 
     a {
-        padding: 11px 18px;
-        border: 1px solid var(--accent);
-        background: var(--accent);
-        font-size: 15px;
-        font-weight: 600;
-        line-height: 1.3;
-        color: #fff;
-        transition: border-color 0.18s ease, background-color 0.18s ease;
-
-        &:hover {
-            border-color: var(--ink);
-            background: var(--ink);
-        }
-
-        &:focus-visible {
-            outline: 2px solid var(--accent);
-            outline-offset: 2px;
-        }
+        @include button;
+        padding: 12px 18px;
     }
 }
 
-/* ---------------------------------------------------------------- gallery */
-
-/* Thumbnails that link to the full image. Without JS each link just opens the
-   image; with JS the lightbox in base.html takes the click. Two across, all
-   4:3; an odd last item takes the full row at its own aspect, which suits a
-   wide shot. */
+/* Thumbnails linking to the full image; post.js opens them in a lightbox.
+   Two across at 4:3. An odd last item takes the full row at its own aspect. */
 .gallery {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -782,20 +784,8 @@ a.row-title:hover {
         display: block;
         aspect-ratio: 4 / 3;
         overflow: hidden;
-        border: 1px solid var(--border);
-        background: #fff;
+        border-radius: var(--radius-md);
         cursor: zoom-in;
-        transition: border-color 0.15s;
-
-        &:hover,
-        &:focus-visible {
-            border-color: var(--ink);
-        }
-
-        &:focus-visible {
-            outline: 2px solid var(--accent);
-            outline-offset: 2px;
-        }
 
         &:last-child:nth-child(odd) {
             grid-column: 1 / -1;
@@ -805,43 +795,36 @@ a.row-title:hover {
 
     img,
     video {
-        display: block;
         width: 100%;
         height: 100%;
         object-fit: cover;
-        border: 0;
+        border-radius: 0;
     }
 }
 
-/* The gallery's lightbox, built by base.html on first use. */
 .lightbox {
     width: min(1100px, 94vw);
     max-width: none;
     max-height: 94vh;
     margin: auto;
     padding: 0;
-    border: 1px solid var(--ink);
-    background: var(--paper);
-    color: var(--body);
-
-    /* The viewer swaps between an image and a video; `display: block` above
-       would otherwise beat the UA's `[hidden]` rule. */
-    [hidden] {
-        display: none;
-    }
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: var(--page);
+    color: var(--ink);
+    box-shadow: var(--shadow-float);
 
     &::backdrop {
-        background: rgba(17, 17, 17, 0.86);
+        background: #102230e0;
     }
 
     img,
     video {
         display: block;
         width: 100%;
-        max-height: calc(94vh - 58px);
+        max-height: calc(94vh - 64px);
         object-fit: contain;
-        background: #fff;
-        border-bottom: 1px solid var(--hair);
+        outline-offset: -3px; /* the dialog would clip an outer ring */
     }
 }
 
@@ -849,353 +832,120 @@ a.row-title:hover {
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 56px;
-    padding: 10px 12px;
-    font-size: 13.5px;
+    padding: 10px 12px 10px 16px;
+    font-size: 15px;
+    line-height: 1.4;
 }
 
 .lightbox-caption {
     flex: 1;
     min-width: 0;
-    color: var(--mute);
 }
 
 .lightbox-count {
+    margin-right: 4px;
+    color: var(--ink-soft);
     font-variant-numeric: tabular-nums;
-    color: var(--mute);
 }
 
 .lightbox-button {
     flex: none;
-    padding: 6px 10px;
-    border: 1px solid var(--border);
-    background: #fff;
-    color: var(--ink);
-    font: inherit;
-    font-weight: 500;
-    cursor: pointer;
-
-    &:hover,
-    &:focus-visible {
-        border-color: var(--ink);
-    }
-}
-
-.section-head+.prose {
-    margin-top: 16px;
-}
-
-/* Long-form reading only; short markdown pages run the full column. */
-.prose--measure {
-    max-width: 68ch;
-}
-
-/* A post's own header: the headline, then date and "All posts" on one line,
-   then the ink rule a section head would carry. */
-.post-head {
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--ink);
-
-    h1 {
-        font-size: 32px;
-        font-weight: 600;
-        line-height: 1.15;
-        letter-spacing: -0.025em;
-        color: var(--ink);
-        text-wrap: balance;
-    }
-}
-
-.post-head-meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 16px;
-    margin-top: 12px;
-}
-
-.post-head+.prose {
-    margin-top: 24px;
-}
-
-.post-meta {
-    font-size: 13px;
-    color: var(--mute);
-    font-variant-numeric: tabular-nums;
-}
-
-/* ---------------------------------------------------------- blog cards */
-
-.cards {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background: var(--hair);
-    border-bottom: 1px solid var(--hair);
-}
-
-.card {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 16px 16px 20px;
-    background: var(--paper);
-    color: var(--ink);
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: none;
+    font-weight: 600;
 
     &:hover {
         background: var(--panel);
-        color: var(--accent);
     }
 }
 
-.card-date {
-    font-size: 12.5px;
-    font-weight: 500;
-    line-height: 1.3;
-    color: var(--mute);
-    font-variant-numeric: tabular-nums;
-}
+/* --------------------------------------------------------------- motion */
 
-.card-title {
-    font-size: 17px;
-    font-weight: 500;
-    line-height: 1.25;
-    letter-spacing: -0.02em;
-    text-wrap: pretty;
-}
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes rise {
+        from {
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+    }
 
-.card-snippet {
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--mute);
-    text-wrap: pretty;
-}
+    @keyframes fade {
+        from {
+            opacity: 0;
+        }
+    }
 
-/* ----------------------------------------------------------------- rail */
+    .directory-item,
+    .post-links a,
+    .chip,
+    .gallery a {
+        transition: background-color 0.15s, color 0.15s, transform 0.15s;
 
-.rail-note {
-    font-weight: 500;
-    line-height: 1.45;
-    color: var(--accent);
-    border-left: 2px solid var(--accent);
-    padding-left: 10px;
-}
+        &:active {
+            transform: scale(0.985);
+        }
+    }
 
-.rail-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-    padding-bottom: 7px;
-    margin-bottom: 11px;
-    border-bottom: 1px solid var(--ink);
+    /* Set by the venue filter on rows it brings back. */
+    .row.is-new {
+        animation: rise 0.25s ease-out;
+    }
 
-    h2 {
-        font-size: 16px;
-        font-weight: 600;
-        line-height: 1.3;
-        letter-spacing: -0.01em;
-        color: var(--ink);
+    .lightbox[open] {
+        animation: fade 0.2s ease-out;
     }
 }
 
-.rail-email {
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    color: var(--accent);
-    border-bottom: 1px solid var(--accent-soft);
-}
-
-.rail-p {
-    margin-top: 13px;
-    font-size: 13px;
-    line-height: 1.55;
-    color: var(--body);
-    text-wrap: pretty;
-
-    strong {
-        font-weight: 600;
-    }
-
-    &+& {
-        margin-top: 8px;
-    }
-}
-
-.rail-aside {
-    margin-top: 10px;
-    font-size: 12.5px;
-    line-height: 1.5;
-    color: var(--mute);
-    text-wrap: pretty;
-}
-
-.news {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.news-item {
-    display: grid;
-    grid-template-columns: 66px 1fr;
-    gap: 10px;
-    align-items: baseline;
-}
-
-.news-date {
-    font-size: 12.5px;
-    font-weight: 500;
-    line-height: 1.5;
-    color: var(--mute);
-    font-variant-numeric: tabular-nums;
-}
-
-.news-text {
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--ink);
-    text-wrap: pretty;
-
-    a {
-        border-bottom: 1px solid var(--accent-soft);
-    }
-}
-
-/* Eats the rail's leftover height, so the links sit on its bottom edge. */
-.rail-links {
-    margin-top: auto;
-}
-
-.links-list {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-
-    a {
-        font-size: 13px;
-        line-height: 1.3;
-        color: var(--ink);
-    }
-
-    a:hover {
-        color: var(--accent);
-    }
-}
-
-.links-note {
-    margin-top: 4px;
-    font-size: 13px;
-    line-height: 1.4;
-    color: var(--mute);
-}
-
-/* --------------------------------------------------------------- footer */
-
-.footer {
-    margin-top: 48px;
-    padding-top: 14px;
-    border-top: 1px solid var(--ink);
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    font-size: 12.5px;
-    color: var(--mute);
-
-    a {
-        color: var(--mute);
-    }
-
-    a:hover {
-        color: var(--accent);
-    }
-}
-
-/* --------------------------------------------------------------- mobile */
+/* --------------------------------------------------------------- narrow */
 
 @media (max-width: 900px) {
-    .shell {
-        grid-template-columns: 1fr;
-        grid-template-areas:
-            "head"
-            "rail"
-            "main";
-        /* Explicit for the same reason as the desktop rows. */
-        grid-template-rows: auto auto 1fr;
+    .layout {
+        grid-template-columns: minmax(0, 1fr);
+        padding-top: 32px;
     }
 
-    .shell::after {
-        display: none;
-    }
-
+    /* On the home page, email and news come before the papers. On any other
+       page they would only delay what the visitor came for. */
     .rail {
-        position: static;
-        min-height: 0;
-        max-height: none;
-        overflow: visible;
-        background: var(--panel);
-        border-top: 1px solid var(--hair);
-        border-bottom: 1px solid var(--hair);
-        margin-top: 24px;
-        padding: 22px var(--rail-pad-x) 26px;
-    }
-
-    /* On the home page the rail is email and news above the fold; anywhere else
-       it is a long detour before the content the visitor came for. */
-    body:not(.is-home) .rail {
         display: none;
     }
 
-    .content {
-        padding-top: 24px;
+    .is-home .layout {
+        padding-top: 0;
     }
 
-    /* The leading `.section`'s own margin would stack on that padding. */
-    .content-body> :first-child {
-        margin-top: 0;
+    .is-home .rail {
+        display: flex;
+        order: -1;
+        margin: 0 calc(var(--gutter) * -1);
+        padding: 26px var(--gutter) 30px;
+        border-radius: 0;
     }
 
     .cards {
         grid-template-columns: 1fr;
     }
-
-    /* Three columns leave the chips a sliver in the middle once the main column
-       narrows, so label and count share the first row and the chips get the
-       full width underneath. Placement is explicit: the chips span every
-       column, and sparse auto-placement would otherwise push the count — which
-       follows them in the DOM — onto a third row. */
-    .filters {
-        grid-template-columns: 1fr auto;
-        gap: 10px 12px;
-        align-items: baseline;
-    }
-
-    .filter-label {
-        grid-area: 1 / 1;
-    }
-
-    .filter-meta {
-        grid-area: 1 / 2;
-    }
-
-    .chips {
-        grid-area: 2 / 1 / 3 / -1;
-    }
 }
 
 @media (max-width: 640px) {
     .masthead {
-        padding-top: 0;
+        padding: 14px 0;
+    }
+
+    .is-home .masthead {
+        padding-bottom: 28px;
     }
 
     .masthead-bar {
-        display: flex;
         justify-content: space-between;
-        align-items: center;
         gap: 12px;
-        padding: 14px 0;
+    }
+
+    .masthead-id {
+        gap: 11px;
     }
 
     .portrait {
@@ -1203,24 +953,14 @@ a.row-title:hover {
         height: 44px;
     }
 
-    .masthead-id {
-        gap: 11px;
-    }
-
     .wordmark {
-        font-size: 17px;
-        letter-spacing: -0.028em;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        font-size: 19px;
     }
 
     .affiliation {
         margin-top: 1px;
-        font-size: 11.5px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        font-size: 13px;
+        line-height: 1.3;
     }
 
     .affiliation-full {
@@ -1231,171 +971,77 @@ a.row-title:hover {
         display: inline;
     }
 
+    .lede {
+        margin-top: 24px;
+    }
+
     .menu-toggle {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
+        display: block;
         flex: none;
-        width: 52px;
-        height: 44px;
+        width: 74px;
+        min-height: 44px;
         padding: 0;
-        border: 1px solid var(--ink);
-        background: #fff;
-        color: var(--ink);
-        cursor: pointer;
-
-        /* Fixed box in both states, so swapping the bars for the cross never
-           moves the label underneath. */
-        .icon {
-            position: relative;
-            width: 18px;
-            height: 12px;
-        }
-
-        .bars,
-        .close-x {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .bars {
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .bars span {
-            display: block;
-            width: 100%;
-            height: 2px;
-            background: currentColor;
-        }
-
-        .close-x {
-            font-size: 17px;
-            line-height: 1;
-            opacity: 0;
-        }
-
-        .label {
-            font-size: 12.5px;
-            font-weight: 600;
-            line-height: 1;
-        }
-
-        .label-close {
-            display: none;
-        }
+        border: 1.5px solid var(--border-strong);
+        border-radius: var(--radius-md);
+        background: none;
+        font-size: 15px;
+        font-weight: 600;
 
         &[aria-expanded="true"] {
-            border-color: var(--accent);
-            background: var(--accent);
-            color: #fff;
-
-            .bars {
-                opacity: 0;
-            }
-
-            .close-x {
-                opacity: 1;
-            }
-
-            .label-open {
-                display: none;
-            }
-
-            .label-close {
-                display: block;
-            }
+            border-color: var(--water);
+            background: var(--water);
+            color: var(--on-accent);
         }
     }
 
-    .directory {
-        margin: 0 calc(-1 * var(--main-pad-x));
-        padding: 16px var(--main-pad-x) 20px;
+    .masthead .directory {
+        margin: 14px calc(var(--gutter) * -1) 0;
+        padding: 16px var(--gutter) 20px;
         background: var(--panel);
-        border-bottom: 1px solid var(--ink);
-    }
 
-    .directory--footer {
-        margin: 40px 0 0;
-        padding: 0;
-        background: none;
-        border-bottom: 0;
-    }
-
-    /* Closed by the toggle script; without JS it never gets this class. */
-    .directory.is-closed {
-        display: none;
+        /* Set by the menu script, so without JS the navigation stays open. */
+        &.is-closed {
+            display: none;
+        }
     }
 
     .directory-list {
-        grid-template-columns: 1fr;
-        gap: 5px;
-    }
-
-    .directory-item {
-        min-height: 50px;
-        padding: 0 14px;
-    }
-
-    .lede {
-        margin-top: 18px;
-        font-size: 14.5px;
-        line-height: 1.5;
-    }
-
-    .about {
-        margin-top: 22px;
-        padding-top: 18px;
-        padding-bottom: 20px;
+        flex-direction: column;
     }
 
     .row {
         grid-template-columns: 1fr;
         gap: 4px;
-        padding: 12px 2px;
-    }
-
-    .row-year {
-        order: -1;
-    }
-
-    .row-meta,
-    .row-links {
-        text-align: left;
-        justify-content: flex-start;
+        padding: 14px 0;
     }
 
     .row-title {
-        font-size: 15.5px;
+        font-size: 17px;
     }
 
-    .section {
-        margin-top: 28px;
+    .row-meta {
+        text-align: left;
     }
 
-    .post-head h1 {
-        font-size: 25px;
+    .row-links {
+        justify-content: flex-start;
     }
 
-    .is-blog .content {
-        padding-top: 24px;
+    .post-head {
+        padding: 18px 0 30px;
+
+        h1 {
+            margin-top: 28px;
+        }
     }
 
-    /* Taller chips for a finger; the row gap keeps the underline of a wrapped
-       row clear of the row below it. Horizontal gap stays 16px — the underline
-       is the only thing separating two chips, so they must not crowd. */
-    .chip {
-        padding: 6px 0;
+    .post-body {
+        padding-top: 26px;
     }
 
-    .chips {
-        gap: 6px 16px;
+    .is-blog .prose {
+        font-size: 18px;
+        line-height: 1.6;
     }
 
     .gallery {
@@ -1413,5 +1059,12 @@ a.row-title:hover {
 
     .lightbox-count {
         margin-right: auto;
+    }
+}
+
+/* Plays each time the menu goes from `display: none` to shown. */
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+    .masthead .directory-list {
+        animation: rise 0.2s ease-out;
     }
 }

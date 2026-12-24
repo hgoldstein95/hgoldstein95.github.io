@@ -19,17 +19,15 @@ skip_prefixes = [
 ]
 
 [markdown.highlighting]
-theme = "github-light"
+theme = "fjord-light"
+extra_themes = ["highlight/fjord-light.json"]
 style = "class"
 
 [extra]
 author = "Harrison Goldstein"
-github_username = "hgoldstein95"
-profile_picture = "/img/profile.jpeg"
 # Keep it small: base.html preloads it to beat first paint. Regenerate with
 #   sips -Z 252 --setProperty formatOptions 78 static/img/profile.jpeg \
 #     --out static/img/profile-thumb.jpg
 profile_thumbnail = "/img/profile-thumb.jpg"
-footer = true
 footer_url = "https://github.com/hgoldstein95/hgoldstein95.github.io"
 footer_text = "Website Source on GitHub"

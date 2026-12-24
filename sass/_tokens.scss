@@ -1,25 +1,85 @@
+/* The Fjord design system: only the tokens this site uses. */
+
+@font-face {
+    font-family: "Schibsted Grotesk";
+    src: url("/fonts/SchibstedGrotesk.woff2") format("woff2");
+    font-weight: 400 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Source Serif 4";
+    src: url("/fonts/SourceSerif4.woff2") format("woff2");
+    font-weight: 200 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Source Serif 4";
+    src: url("/fonts/SourceSerif4-Italic.woff2") format("woff2");
+    font-weight: 200 900;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Fira Code";
+    src: url("/fonts/FiraCode.woff2") format("woff2");
+    font-weight: 300 700;
+    font-display: swap;
+}
+
 :root {
-    --ink: #111;
-    --paper: #f7f7f5;
-    --panel: #f0f0ed;
-    --hair: #dcdcd8;
-    --border: #d8d8d4;
-    --mute: #6f6f6a;
-    --body: #3d3d39;
-    --accent: #1f4fd8;
-    --accent-soft: rgba(31, 79, 216, 0.35);
-    --wash: #f5f7ff;
+    --page: #f7fbfc;
+    --panel: #e8f1f6;
+    --border: #c0d1da;
+    --border-strong: #617c8c;
+    --ink: #09293f;
+    --ink-soft: #3b5669;
+    --water: #005e90;
+    --copper: #a35400;
+    --copper-tint: #f0ede7;
+    --on-accent: #f7fbfc;
+
+    /* Fjord's mid water: the one blue that carries white text on both themes. */
+    --button: #0072aa;
+
+    --radius-sm: 3px;
+    --radius-md: 6px;
+    --radius-lg: 10px;
+    --radius-pill: 999px;
+    --shadow-float: 0 2px 6px #09293f1f, 0 12px 32px #09293f29;
+
+    --font-sans: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+    --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --font-mono: "Fira Code", Menlo, Consolas, monospace;
 
     /* Layout */
-    --shell-max: 1160px;
-    --rail-w: 336px;
-    --main-pad-x: 44px;
-    --rail-pad-x: 30px;
+    --wrap: 1160px;
+    --wrap-post: 760px;
+    --rail: 292px;
+    --gutter: 44px;
 }
 
 @media (max-width: 640px) {
     :root {
-        --main-pad-x: 18px;
-        --rail-pad-x: 18px;
+        --gutter: 18px;
     }
+}
+
+/* Fjord's dark theme, for the band across the top of every page. */
+.night {
+    --page: #102230;
+    --panel: #192e3e;
+    --border: #395366;
+    --border-strong: #6c8b9e;
+    --ink: #e2edf2;
+    --ink-soft: #a2b8c4;
+    --water: #55b2f4;
+    --copper: #ffa25b;
+    --copper-tint: #2d3135;
+    --on-accent: #102230;
+
+    background: var(--page);
+    color: var(--ink);
 }
