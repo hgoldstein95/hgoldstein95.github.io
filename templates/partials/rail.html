@@ -1,20 +1,9 @@
 {% set rail = load_data(path = "data/rail.toml") %}
 {% set news = load_data(path = "data/news.toml") %}
-<aside class="rail" aria-label="Contact and news">
+<aside class="rail" aria-label="News and contact">
   {% if rail.recruiting %}
     <div class="rail-note">{{ rail.recruiting }}</div>
   {% endif %}
-
-  <section>
-    <h2>Get In Touch</h2>
-    <a class="rail-email" href="mailto:{{ rail.email.address }}">{{ rail.email.address }}</a>
-    {% for para in rail.email.instructions %}
-      <p>{{ para | markdown(inline=true) | safe }}</p>
-    {% endfor %}
-    {% if rail.email.response %}
-      <p class="rail-soft">{{ rail.email.response }}</p>
-    {% endif %}
-  </section>
 
   <section>
     <h2>News</h2>
@@ -26,6 +15,17 @@
         </div>
       {% endfor %}
     </div>
+  </section>
+
+  <section>
+    <h2>Get In Touch</h2>
+    <a class="rail-email" href="mailto:{{ rail.email.address }}">{{ rail.email.address }}</a>
+    {% for para in rail.email.instructions %}
+      <p>{{ para | markdown(inline=true) | safe }}</p>
+    {% endfor %}
+    {% if rail.email.response %}
+      <p class="rail-soft">{{ rail.email.response }}</p>
+    {% endif %}
   </section>
 
   <section>

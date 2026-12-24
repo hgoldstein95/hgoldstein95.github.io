@@ -60,7 +60,7 @@ Breakpoints are **900px** (the rail stops being a column) and **640px** (the dir
 menu, rows stack). There are no others.
 
 - Below 900px the rail shows **only on the home page**, as a band *above* the papers, so a phone
-  visitor sees email and news first. On any other page it is hidden.
+  visitor sees news and email first. On any other page it is hidden.
 - In the DOM the header is **bar → directory → lede**. On a phone the directory is the menu and must
   open directly under its button. Above 640px, `order: 1` moves it below the lede.
 - `body_class` is `is-home` on the home page (large header) and `is-blog` on posts (narrow `.wrap`,
@@ -346,7 +346,7 @@ templates/
   404.html               what GitHub Pages serves for an unresolved path
   scaup/                 the SCAUP Lab sub-site: its own base.html, no inheritance
   partials/
-    rail.html            email, news, links
+    rail.html            news, email, links
     directory.html       the "I'm here for…" nav / mobile menu
     paper-row.html       shared by index.html and publications.html; expects `paper`
     talk-row.html        shared by index.html and publications.html; expects `item`
