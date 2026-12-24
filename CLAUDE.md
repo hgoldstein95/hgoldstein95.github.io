@@ -282,11 +282,11 @@ to put the post on the home page — a new post does **not** appear there on its
 class-based markup against `public/giallo.css`, which `base.html` links **before** `style.css` so the
 prose rules still own the `<pre>` container.
 
-Two things about a post's opening, because the first ~180 characters of the body get reused three
-ways — the `/blog/` row summary, the home page card, and the post's `meta description` / `og:description`:
+Two things about a post's opening, because the first ~180 characters of the body get reused in
+the `/blog/` row summary and in the post's `meta description` / `og:description`:
 
 - **No `<style>` or `<script>` near the top of a post.** `striptags` removes the tags but keeps what
-  is *between* them, so a stylesheet in the body leaks its selectors into all three. One post used to
+  is *between* them, so a stylesheet in the body leaks its selectors into both. One post used to
   advertise itself as "…who doesn't like chocolate chip cookies?? blockquote…" for exactly this
   reason. The house `.prose` rules cover blockquotes, code, and images; a post should not need its
   own CSS at all.

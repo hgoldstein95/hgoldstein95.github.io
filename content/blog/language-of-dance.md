@@ -4,6 +4,7 @@ date = 2018-04-02
 aliases = ["/languages/2018/04/02/language-of-dance.html"]
 
 [extra]
+featured = true
 math = true
 +++
 

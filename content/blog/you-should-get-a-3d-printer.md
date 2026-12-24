@@ -3,6 +3,7 @@ title = "You Should Get a 3D Printer"
 date = 2026-12-10
 
 [extra]
+featured = true
 og_image = "img/3d-printer/og-card.jpg"
 og_image_alt = "Three generations of a 3D-printed coffee filter trimmer, from a rough first prototype on the left to a polished white final version on the right."
 +++

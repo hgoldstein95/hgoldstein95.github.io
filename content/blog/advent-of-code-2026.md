@@ -3,6 +3,7 @@ title = "Advent of Code 2026"
 date = 2026-12-23
 
 [extra]
+featured = true
 og_image = "img/advent-of-code-2026/og-card.jpg"
 og_image_alt = "Two robots in a maze, with dotted lines showing each one's path to its shelter."
 +++

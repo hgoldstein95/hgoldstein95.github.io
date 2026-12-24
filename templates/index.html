@@ -36,7 +36,6 @@
         <a class="card" href="{{ post.permalink }}">
           <span class="card-date">{{ post.date | date(format="%b %-d, %Y") }}</span>
           <span class="card-title">{{ post.title }}</span>
-          <span class="card-snippet">{{ post.content | striptags | trim | truncate(length=110) }}</span>
         </a>
       {% endfor %}
     </div>
