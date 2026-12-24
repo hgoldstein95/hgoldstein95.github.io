@@ -21,4 +21,4 @@ I am currently on teaching leave. I will be teaching next in Spring 2027.
 My office is Davis Hall 336.
 
 I do not currently have regular office hours, but you can always reach out via
-[email](mailto://hgoldste@buffalo.edu) to schedule a meeting.
+[email](mailto:hgoldste@buffalo.edu) to schedule a meeting.
