@@ -115,7 +115,7 @@ It would also be tricky to validate this kind of specification via testing; this
 
 This approach has quite a few benefits:
 
-- **No test bloat.** If you tried this same workflow with standard TDD, each change would include 5-10 unit tests. Software engineers I've spoken with are extremely concerned about the test bloat that comes with agentic programming, and this eliminates it.
+- **Less test bloat.** If you tried this same workflow with standard TDD, each change would include 5-10 unit tests. Software engineers I've spoken with are extremely concerned about the test bloat that comes with agentic programming, and this eliminates it.
 - **More expressiveness.** As we saw in the examples, proofs let us write correctness criteria that we wouldn't have been able to validate via standard testing approaches.
 - **Higher velocity.** Once you have validated the correctness criteria, you have much less need to read the code itself. This means you can have more automated development loops with less human intervention, and you can move faster.
 - **Higher confidence.** Rather than validating a change against 5-10 cases, this approach makes it possible to validate an algorithm for all possible inputs at once. For those who say "I don't actually need my code to be 100% correct," I would argue that it is actually easier to achieve high confidence with μVGD in some cases than it is to achieve high confidence with unit testing alone.
