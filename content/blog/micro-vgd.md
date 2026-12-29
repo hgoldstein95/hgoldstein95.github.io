@@ -42,29 +42,9 @@ Here's how it works at a high level.
 
 As I mentioned, I used a workflow like this to do my Advent of Code solutions this year, so let me walk through a couple of examples of algorithms and correctness criteria. (**Important**: If you don't want spoilers, stop reading!)
 
-### Day 6: Tangled Lights
-
-Day 6 of this year's Advent of Code describes a tangled-up square grid of lights, with the input showing which lights are wired together.
-Part 1 asks you to untangle them, and then part 2 tells you where three of the lights belong on the grid and asks where another one ends up.
-
-Here's a clever solution someone might have considered: count the steps along the wires from the mystery light to each of the three known ones, and find the spot that's the right distance from all three, like GPS.
-This would avoid untangling the whole grid, which sounds like a much better and more efficient approach.
-Unit testing also supports this algorithm, with all of the provided test cases passing on this implementation.
-
-Unfortunately, that approach doesn't work — the three distances aren't constraining enough in practice, so you fail to find a unique location for the mystery light.
-
-If we try to prove this correctness criterion:
-
-> Assuming only one spot is possible for `light`, `findLight(wires, known, light) = p` if and only if there is a way to lay out the whole grid that matches the wires, puts the known lights where they belong, and puts `light` at `p`.
-
-we find that no proof can exist, because it's just not true.
-If we had relied on unit testing alone, we would have gotten the wrong answer.
-
-A more straightforward solution works just fine and Claude Opus 5.6 can prove it.
-
 ### Day 8: Computing Passwords
 
-Day 8 gives an algorithm for generating a password.
+Day 8 of this year's Advent of Code gives an algorithm for generating a password.
 
 > Given a `seed` string, a desired password `length`, and a `start` position:
 > 1. Start with `s = seed` and `n = 1`.
@@ -98,7 +78,27 @@ def test_slowPassword_efficientPassword_1():
   assert slowPassword("foo", 1000000000000, 10) == efficientPassword("foo", 1000000000000, 10)
 ```
 just wouldn't work.
-Again, Claude Opus 5.6 had no problem proving the above correctness criterion, and the solution ended up being correct and quite fast.
+Claude Opus 5.6 had no problem proving the above correctness criterion, and the solution ended up being correct and quite fast.
+
+### Day 6: Tangled Lights
+
+Day 6 describes a tangled-up square grid of lights, with the input showing which lights are wired together.
+Part 1 asks you to untangle them, and then part 2 tells you where three of the lights belong on the grid and asks where another one ends up.
+
+Here's a clever solution someone might have considered: count the steps along the wires from the mystery light to each of the three known ones, and find the spot that's the right distance from all three, like GPS.
+This would avoid untangling the whole grid, which sounds like a much better and more efficient approach.
+Unit testing also supports this algorithm, with all of the provided test cases passing on this implementation.
+
+Unfortunately, that approach doesn't work — the three distances aren't constraining enough in practice, so you fail to find a unique location for the mystery light.
+
+If we try to prove this correctness criterion:
+
+> Assuming only one spot is possible for `light`, `findLight(wires, known, light) = p` if and only if there is a way to lay out the whole grid that matches the wires, puts the known lights where they belong, and puts `light` at `p`.
+
+we find that no proof can exist, because it's just not true.
+If we had relied on unit testing alone, we would have gotten the wrong answer.
+
+A more straightforward solution works just fine and again Claude can prove it.
 
 ### Day 10: Robots
 
@@ -108,7 +108,7 @@ The obvious correctness criterion here looks something like:
 
 > `solveMaze(region) = n` if and only if there exists a sequence of steps of length `n` that solves the maze, and every other sequence of steps that solves the maze has length at least `n`.[^3]
 
-Claude Opus 5.6 can prove this without issue, and we can be confident that our solution really is minimal.
+Claude proves this, and we can be confident that our solution really is minimal.
 It would also be tricky to validate this kind of specification via testing; this time, the issue is that showing minimality requires having all shorter alternatives around to compare to, but there may be exponentially many.
 
 ## Benefits and Limitations
