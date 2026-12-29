@@ -36,7 +36,7 @@ Here's how it works at a high level.
    - Finally, the agent will check its transliteration work by running a one-time battery of tests to validate that the code it wrote in Lean agrees with the code in your language of choice.
 
 3. **Profit.**
-   At the end, you'll have the change to your codebase, as well some Lean files that capture your correctness criteria and validate the correctness of the change.
+   At the end, you'll have the change to your codebase, as well as some Lean files that capture your correctness criteria and validate the correctness of the change.
 
 ## Examples
 
@@ -45,17 +45,17 @@ As I mentioned, I used a workflow like this to do my Advent of Code solutions th
 ### Day 6: Tangled Lights
 
 Day 6 of this year's Advent of Code describes a tangled-up square grid of lights, with the input showing which lights are wired together.
-Part 1 asks to untangle them, and then part 2 asks where three of the lights belong on the grid.
+Part 1 asks you to untangle them, and then part 2 tells you where three of the lights belong on the grid and asks where another one ends up.
 
 Here's a clever solution someone might have considered: count the steps along the wires from the mystery light to each of the three known ones, and find the spot that's the right distance from all three, like GPS.
 This would avoid untangling the whole grid, which sounds like a much better and more efficient approach.
-Unit testing also supports this algorithm, with all of the provided test-cases passing on this implementation.
+Unit testing also supports this algorithm, with all of the provided test cases passing on this implementation.
 
-Unfortunately, that approach doesn't actually work — the system isn't actually constrained enough in practice, so you fail to find unique locations for the three lights.
+Unfortunately, that approach doesn't work — the three distances aren't constraining enough in practice, so you fail to find a unique location for the mystery light.
 
-If we try to prove this correctness criterion
+If we try to prove this correctness criterion:
 
-> `findLight(wires, known, light) = p` if and only if there is a way to lay out the whole grid that matches the wires, puts the known lights where they belong, and puts light at `p`.
+> Assuming only one spot is possible for `light`, `findLight(wires, known, light) = p` if and only if there is a way to lay out the whole grid that matches the wires, puts the known lights where they belong, and puts `light` at `p`.
 
 we find that no proof can exist, because it's just not true.
 If we had relied on unit testing alone, we would have gotten the wrong answer.
@@ -64,13 +64,13 @@ A more straightforward solution works just fine and Claude Opus 5.6 can prove it
 
 ### Day 8: Computing Passwords
 
-On Day 8 the problem gave an algorithm for generating a password.
+Day 8 gives an algorithm for generating a password.
 
 > Given a `seed` string, a desired password `length`, and a `start` position:
 > 1. Start with `s = seed` and `n = 1`.
 > 2. Copy `n` letters, starting at the `n`th letter, to the end of the string in reverse order.
 > 3. Repeat (2) until the string has enough letters, increasing `n` each iteration.
-> 4. Read the string from `start` to `start + length` to get the password.
+> 4. Read the string from `start` up to (but not including) `start + length` to get the password, counting positions from 1.
 
 For example, with `seed = "lean"`, `start = 6`, and `length = 3`, the password is `ael`:
 
@@ -79,7 +79,7 @@ lean → leanl → leanlae → leanlaelna
                               ^^^
 ```
 
-The catch is that a naive implementation won't cut it: part 2 asks to compute a password with `start` in the _trillions_.
+The catch is that a naive implementation won't cut it: part 2 asks you to compute a password with `start` in the _trillions_.
 The usable solution (which I won't spoil) requires computing the password much more efficiently.
 
 So how can we apply μVGD here?
@@ -98,7 +98,7 @@ def test_slowPassword_efficientPassword_1():
   assert slowPassword("foo", 1000000000000, 10) == efficientPassword("foo", 1000000000000, 10)
 ```
 just wouldn't work.
-Again, Claude Opus 5.6 had no problem proving the above correctness condition, and the solution ended up being correct and quite fast.
+Again, Claude Opus 5.6 had no problem proving the above correctness criterion, and the solution ended up being correct and quite fast.
 
 ### Day 10: Robots
 
@@ -106,10 +106,10 @@ Day 10 gives rules by which some robots move through a maze, and asks for the sm
 
 The obvious correctness criterion here looks something like:
 
-> If `solveMaze(region) = n` then there exists a sequence of steps of length `n` that solves the maze, and every other sequence of steps that solves the maze has length at least `n`.[^3]
+> `solveMaze(region) = n` if and only if there exists a sequence of steps of length `n` that solves the maze, and every other sequence of steps that solves the maze has length at least `n`.[^3]
 
-Again, Claude Opus 5.6 can prove this without issue, and we can be confident that our solution really is minimal.
-Once again, it would be tricky to validate this kind of specification via testing; this time, the issue is that showing minimality requires having all other alternatives around to compare to, but there may be infinitely many.
+Claude Opus 5.6 can prove this without issue, and we can be confident that our solution really is minimal.
+It would also be tricky to validate this kind of specification via testing; this time, the issue is that showing minimality requires having all shorter alternatives around to compare to, but there may be exponentially many.
 
 ## Benefits and Limitations
 
@@ -127,9 +127,9 @@ Of course, there are also some limitations:
   - proposing a correctness criterion that is a no-op because it simply compares the algorithm against itself.
 
   Check your correctness criteria carefully.
-- **Transliteration mistakes are possible.** There's a small chance that the agent can make a mistake when transliterating that doesn't get caught by testing. This can be mitigated by more thorough testing, but that's probably best left for another blog post.[^4]
+- **Transliteration mistakes are possible.** There's a small chance that the agent will make a mistake when transliterating that doesn't get caught by testing. This can be mitigated by more thorough testing, but that's probably best left for another blog post.[^4]
 - **It's "micro" for a reason.** This skill is not appropriate for whole codebases or large cross-cutting changes. For that I recommend full [VGD](https://dl.acm.org/doi/10.1145/3663529.3663854).
-- **Lean as a dependency.** This workflow does require you to run Lean at some point. Of course, your agent can install and run it for you, and only the person making the initial change actually needs Lean, so this isn't a huge deal.
+- **Lean as a dependency.** This workflow does require you to run Lean at some point. Of course, your agent can install and run it for you, and only people changing the verified algorithm need Lean, so this isn't a huge deal.
 
 ## Go Try It!
 

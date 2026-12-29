@@ -5,7 +5,7 @@ description: Small-scale verification-guided development (VGD). Prove an algorit
 
 # Micro-VGD
 
-Verification-guided development (VGD) for a single algorithm. Like test-driven development, but correctness comes from a proof. Write the algorithm in Lean, prove it correct, agree with the developer on what "correct" means, then translate that same algorithm into their codebase.
+Verification-guided development (VGD) for a single algorithm. Like test-driven development, but correctness comes from a proof. Agree with the developer on what "correct" means, write the algorithm in Lean, prove that it is correct, then translate that same algorithm into their codebase.
 
 ## 1. Find or make the Lean project
 
@@ -24,20 +24,43 @@ Also add `proofs/lean-toolchain` (for example `leanprover/lean4:v4.36.0`; match 
 
 If Lean is missing, ask before installing it. Avoid Mathlib unless the proof really needs it, because it is a very large dependency.
 
-## 2. Write and prove the algorithm
+## 2. Agree on the criteria
 
-Make one file per logical code change, `proofs/Proofs/<Name>.lean`, in this order:
+Make one file per logical code change, `proofs/Proofs/<Name>.lean`. Start with only what the developer needs to agree to:
 
 1. **Spec**: what correct means, in definitions short enough for the developer to read. This can be a property, or a slow version that is obviously right.
-2. **Algorithm**: an implementation as close as possible to the code that will work in the target language.
-3. **Main theorems**: the algorithm meets the spec.
-4. **Checks**: a few `#guard` examples, and an axiom check for each main theorem.
+2. **Main theorems**: statements that the algorithm meets the spec. Use `sorry` for the proofs and for the body of the algorithm.
+
+```lean
+def merge (l : List Interval) : List Interval := sorry
+
+theorem covers (l : List Interval) (x : Int) : Covered (merge l) x ↔ Covered l x := sorry
+```
+
+Run `lake build` to check that the statements make sense to Lean. It will warn about each `sorry`, which is fine for now.
+
+Check that the spec is strong enough: could a wrong implementation, such as one that always returns an empty list, also satisfy it? If so, add the missing property. Make sure that no theorem only compares the algorithm with itself. Try the spec on a few small examples too, to see that it says what you meant.
+
+Then stop and ask the developer, before writing the algorithm or any proofs. A proof of the wrong property is worthless, and only the developer can tell. In plain language, without Lean syntax, tell them:
+
+- **To prove**: each property in one sentence, with a small example.
+- **Assumed**: what inputs must look like, and any difference from real code, such as unbounded integers.
+- **Not covered**: for example speed.
+- **Choices I made**: edge cases that could reasonably go the other way, with an example of each.
+
+Ask whether this is what they mean by correct and whether anything is missing. If they change something, update the spec and theorem statements and ask again. Don't go on until they agree.
+
+## 3. Write and prove the algorithm
+
+Replace each `sorry`, and finish the file:
+
+1. **Algorithm**: an implementation as close as possible to the code that will work in the target language.
+2. **Proofs**: of the main theorems, exactly as the developer agreed to them.
+3. **Checks**: a few `#guard` examples, and an axiom check for each main theorem.
 
 The algorithm should translate line for line. For a language with loops, use `Id.run do` with `let mut` and `for`. To prove something about a loop, generalize over the loop's variables and use induction on the list.
 
 ```lean
-theorem covers (l : List Interval) (x : Int) : Covered (merge l) x ↔ Covered l x := ...
-
 #guard merge [⟨1, 3⟩, ⟨3, 4⟩] = [⟨1, 4⟩]
 
 /-- info: 'Merge.covers' depends on axioms: [propext, Quot.sound] -/
@@ -46,26 +69,15 @@ theorem covers (l : List Interval) (x : Int) : Covered (merge l) x ↔ Covered l
 
 Run `#print axioms` to get the actual list. Only `propext`, `Classical.choice` and `Quot.sound` are acceptable. Anything else, such as `sorryAx`, means the theorem isn't fully proven.
 
-Always build with `lake build --wfail`. A plain `lake build` succeeds even when a proof is unfinished.
+From here on, always build with `lake build --wfail`. A plain `lake build` succeeds even when a proof is unfinished.
 
-Check that the spec is strong enough: could a wrong implementation, such as one that always returns an empty list, also satisfy it? If so, add the missing property. If a proof won't go through, look for a counterexample first, since the algorithm or the spec may be wrong. Never weaken a theorem or add an assumption without telling the developer.
-
-## 3. Ask the developer about the criteria
-
-Stop here, before writing the real code. A proof of the wrong property is worthless, and only the developer can tell. In plain language, without Lean syntax, tell them:
-
-- **Proven**: each property in one sentence, with a small example.
-- **Assumed**: what inputs must look like, and any difference from real code, such as unbounded integers.
-- **Not covered**: for example speed, or anything you could not prove.
-- **Choices I made**: edge cases that could reasonably go the other way, with an example of each.
-
-Then ask whether this is what they mean by correct and whether anything is missing. If they change something, update the spec and proofs and ask again.
+If a proof won't go through, look for a counterexample first, since the algorithm or the spec may be wrong. If the algorithm is wrong, fix it. If the criteria have to change, such as by weakening a theorem, adding an assumption, or leaving something unproven, stop and go back to the developer: show them why, with the counterexample if there is one, and get their agreement to the new criteria before going on.
 
 ## 4. Translate it
 
 Translate the algorithm line for line: same steps, same order, same branches and comparisons, matching names. Follow the project's formatting and naming style, but don't restructure or optimize.
 
-If you want a faster or neater algorithm, go back to step 2, change it in Lean and update the proofs. The Lean and the real code may differ only where the target language truly can't express what Lean does, such as unbounded integers, or recursion deeper than the language's stack allows. For recursion, first try writing the Lean version as a loop. Standard library calls such as sort are fine if they do what the Lean function does, including how they treat ties.
+If you want a faster or neater algorithm, go back to step 3, change it in Lean and update the proofs. The Lean and the real code may differ only where the target language truly can't express what Lean does, such as unbounded integers, or recursion deeper than the language's stack allows. For recursion, first try writing the Lean version as a loop. Standard library calls such as sort are fine if they do what the Lean function does, including how they treat ties.
 
 Then reread the two side by side, branch by branch, and list every place that isn't one-for-one. Fix each one or report it. Add a comment to the code naming the Lean function and saying to change that and its proofs first.
 
@@ -75,7 +87,7 @@ The proofs cover the Lean version, so the one thing left to check is that the re
 
 Don't test the theorems or the `#guard` examples separately against the real code. Lean has already checked them, so real code that matches Lean passes them too.
 
-1. **Generate inputs.** Write a short script in the project's language that makes about a thousand random inputs from a fixed seed, one JSON value per line. Use small ranges so that ties, overlaps and empty cases come up, and add the `#guard` inputs and the edge cases from step 3. Every input must satisfy the assumptions from step 3.
+1. **Generate inputs.** Write a short script in the project's language that makes about a thousand random inputs from a fixed seed, one JSON value per line. Use small ranges so that ties, overlaps and empty cases come up, and add the `#guard` inputs and the edge cases from step 2. Every input must satisfy the assumptions the developer agreed to.
 2. **Run the real code** on them, by importing the actual function rather than a copy.
 3. **Run the Lean version** on them. Save this as `Compare.lean` in the temporary directory, adapted to your types:
 
