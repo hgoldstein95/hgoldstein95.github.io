@@ -11,16 +11,19 @@ I call my approach _micro verification-guided development_, or μVGD for short.[
 At a high level, it's a lot like [test-driven development](https://en.wikipedia.org/wiki/Test-driven_development).
 You have some feature to build or change to make, you say what it means for the new code to be correct, and then you build the code accordingly.
 In μVGD, you do the same thing, but now the "what it means for the code to be correct" is **machine-checked proofs** rather than unit tests.
+Proofs can give much higher confidence than test cases, since they can prove all cases at once; with testing, you can always miss a case and get it wrong.
+And proofs also avoid test bloat, since you don't need one test for each interesting case in the code.
 
 ## μVGD in Action
 
-If you just want to try this out, you can hand this skill to your AI agent of choice and let it rip.
+If you just want to try this out, hand this skill to your AI agent of choice.
 
 <div class="post-links">
-  <a href="/skills/micro-vgd.md" download>Download the Skill</a>
+  <a href="/skills/micro-vgd/SKILL.md" download>Download the Skill</a>
 </div>
 
-But here's how it works at a high level.
+This skill is a first draft, and I can't promise it will work with every model, harness, and codebase, but the core ideas are sound.
+Here's how it works at a high level.
 
 1. **Identify some change you want to make in your codebase.**
    This works best for algorithmic changes and changes to business logic, so I recommend starting there.
@@ -33,15 +36,35 @@ But here's how it works at a high level.
    - Finally, the agent will check its transliteration work by running a one-time battery of tests to validate that the code it wrote in Lean agrees with the code in your language of choice.
 
 3. **Profit.**
-   At the end, you'll have the change to your codebase, as well as a small Lean file that captures your correctness criteria and validates the correctness of the change.
+   At the end, you'll have the change to your codebase, as well some Lean files that capture your correctness criteria and validate the correctness of the change.
 
 ## Examples
 
 As I mentioned, I used a workflow like this to do my Advent of Code solutions this year, so let me walk through a couple of examples of algorithms and correctness criteria. (**Important**: If you don't want spoilers, stop reading!)
 
+### Day 6: Tangled Lights
+
+Day 6 of this year's Advent of Code describes a tangled-up square grid of lights, with the input showing which lights are wired together.
+Part 1 asks to untangle them, and then part 2 asks where three of the lights belong on the grid.
+
+Here's a clever solution someone might have considered: count the steps along the wires from the mystery light to each of the three known ones, and find the spot that's the right distance from all three, like GPS.
+This would avoid untangling the whole grid, which sounds like a much better and more efficient approach.
+Unit testing also supports this algorithm, with all of the provided test-cases passing on this implementation.
+
+Unfortunately, that approach doesn't actually work — the system isn't actually constrained enough in practice, so you fail to find unique locations for the three lights.
+
+If we try to prove this correctness criterion
+
+> `findLight(wires, known, light) = p` if and only if there is a way to lay out the whole grid that matches the wires, puts the known lights where they belong, and puts light at `p`.
+
+we find that no proof can exist, because it's just not true.
+If we had relied on unit testing alone, we would have gotten the wrong answer.
+
+A more straightforward solution works just fine and Claude Opus 5.6 can prove it.
+
 ### Day 8: Computing Passwords
 
-On Day 8 of this year's Advent of Code, the problem gave an algorithm for generating a password.
+On Day 8 the problem gave an algorithm for generating a password.
 
 > Given a `seed` string, a desired password `length`, and a `start` position:
 > 1. Start with `s = seed` and `n = 1`.
@@ -75,7 +98,7 @@ def test_slowPassword_efficientPassword_1():
   assert slowPassword("foo", 1000000000000, 10) == efficientPassword("foo", 1000000000000, 10)
 ```
 just wouldn't work.
-Claude Opus 5.6 had no problem proving the above correctness condition, and the solution ended up being correct and quite fast.
+Again, Claude Opus 5.6 had no problem proving the above correctness condition, and the solution ended up being correct and quite fast.
 
 ### Day 10: Robots
 

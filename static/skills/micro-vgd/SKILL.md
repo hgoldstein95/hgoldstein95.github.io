@@ -28,18 +28,17 @@ If Lean is missing, ask before installing it. Avoid Mathlib unless the proof rea
 
 Make one file per logical code change, `proofs/Proofs/<Name>.lean`, in this order:
 
-1. **Spec**: what correct means, in definitions short enough for the developer to read.
-2. **Simple version**: the most obvious algorithm, proven to meet the spec.
-3. **Shipped version**: the exact algorithm that will go in the codebase, including any optimization, proven equal to the simple version. Skip this if the simple version is good enough to ship.
-4. **Main theorems**: the spec, stated about the shipped version.
-5. **Checks**: a few `#guard` examples, and an axiom check for each main theorem.
+1. **Spec**: what correct means, in definitions short enough for the developer to read. This can be a property, or a slow version that is obviously right.
+2. **Algorithm**: an implementation as close as possible to the code that will work in the target language.
+3. **Main theorems**: the algorithm meets the spec.
+4. **Checks**: a few `#guard` examples, and an axiom check for each main theorem.
 
-Write the shipped version in the shape the target language will use, so that it translates line for line. For a language with loops, use `Id.run do` with `let mut` and `for`. To prove a loop equal to a recursive version, generalize over the loop's variables and use induction on the list.
+The algorithm should translate line for line. For a language with loops, use `Id.run do` with `let mut` and `for`. To prove something about a loop, generalize over the loop's variables and use induction on the list.
 
 ```lean
-theorem mergeFast_eq (l : List Interval) : mergeFast l = merge l := ...
+theorem covers (l : List Interval) (x : Int) : Covered (merge l) x ↔ Covered l x := ...
 
-#guard mergeFast [⟨1, 3⟩, ⟨3, 4⟩] = [⟨1, 4⟩]
+#guard merge [⟨1, 3⟩, ⟨3, 4⟩] = [⟨1, 4⟩]
 
 /-- info: 'Merge.covers' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in #print axioms covers
@@ -64,9 +63,9 @@ Then ask whether this is what they mean by correct and whether anything is missi
 
 ## 4. Translate it
 
-Translate the shipped version line for line: same steps, same order, same branches and comparisons, matching names. Follow the project's formatting and naming style, but don't restructure or optimize.
+Translate the algorithm line for line: same steps, same order, same branches and comparisons, matching names. Follow the project's formatting and naming style, but don't restructure or optimize.
 
-If you want a faster or neater algorithm, go back to step 2, write it in Lean and prove it equal to the simple version. The two may differ only where the target language truly can't express what Lean does, such as unbounded integers, or recursion deeper than the language's stack allows. For recursion, first try writing the Lean version as a loop. Standard library calls such as sort are fine if they do what the Lean function does, including how they treat ties.
+If you want a faster or neater algorithm, go back to step 2, change it in Lean and update the proofs. The Lean and the real code may differ only where the target language truly can't express what Lean does, such as unbounded integers, or recursion deeper than the language's stack allows. For recursion, first try writing the Lean version as a loop. Standard library calls such as sort are fine if they do what the Lean function does, including how they treat ties.
 
 Then reread the two side by side, branch by branch, and list every place that isn't one-for-one. Fix each one or report it. Add a comment to the code naming the Lean function and saying to change that and its proofs first.
 
@@ -94,7 +93,7 @@ Don't test the theorems or the `#guard` examples separately against the real cod
        let line ← stdin.getLine
        if line.isEmpty then break
        match Json.parse line >>= fromJson? with
-       | .ok input => IO.println (toJson (Merge.mergeFast input)).compress
+       | .ok input => IO.println (toJson (Merge.merge input)).compress
        | .error e => IO.eprintln e; return 1
      return 0
    ```
