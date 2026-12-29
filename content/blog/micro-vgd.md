@@ -8,8 +8,8 @@ og_image_alt = "Columns of pale, abstract code with one small block highlighted 
 +++
 
 Last week, I wrote [a post](@/blog/advent-of-code-2026.md) on how I used proofs in my [Advent of Code solutions](https://github.com/hgoldstein95/aoc2026).
-That experience convinced me of something important: **it's about time more real-world code had some proofs.**
-And I'm not just saying this because I think all software should be 100% correct: I believe that proofs unlock ways to validate AI-generated code that can be faster, more effective, and less expensive than many of the techniques that are currently being used.
+That experience convinced me of something important: **it's about time more real-world code had proofs.**
+And I'm not just saying this because I think all software needs to be 100% correct: I believe that proofs unlock ways to validate AI-generated code that can be faster, more effective, and less expensive than many of the techniques that are currently being used.
 
 I call my approach _micro verification-guided development_, or μVGD for short.[^1]
 At a high level, it's a lot like [test-driven development](https://en.wikipedia.org/wiki/Test-driven_development).
