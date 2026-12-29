@@ -1,6 +1,10 @@
 +++
 title = "2027 is the Year of Proofs in Codebases"
 date = 2026-12-28
+
+[extra]
+og_image = "img/micro-vgd/og-card.jpg"
+og_image_alt = "Columns of pale, abstract code with one small block highlighted in blue and marked with a green double check."
 +++
 
 Last week, I wrote [a post](@/blog/advent-of-code-2026.md) on how I used proofs in my [Advent of Code solutions](https://github.com/hgoldstein95/aoc2026).
