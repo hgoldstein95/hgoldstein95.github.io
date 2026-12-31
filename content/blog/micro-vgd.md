@@ -1,5 +1,5 @@
 +++
-title = "2027 is the Year of Proofs in Codebases"
+title = "2027 is the Year of Proofs in Code"
 date = 2026-12-28
 
 [extra]
