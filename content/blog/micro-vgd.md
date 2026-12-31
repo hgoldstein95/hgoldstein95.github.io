@@ -3,6 +3,7 @@ title = "2027 is the Year of Proofs in Code"
 date = 2026-12-28
 
 [extra]
+featured = true
 og_image = "img/micro-vgd/og-card.jpg"
 og_image_alt = "Columns of pale, abstract code with one small block highlighted in blue and marked with a green double check."
 +++
@@ -11,9 +12,9 @@ Last week, I wrote [a post](@/blog/advent-of-code-2026.md) on how I used proofs 
 That experience convinced me of something important: **it's about time more real-world code had proofs.**
 And I'm not just saying this because I think all software needs to be 100% correct: I believe that proofs unlock ways to validate AI-generated code that can be faster, more effective, and less expensive than many of the techniques that are currently being used.
 
-I call my approach _micro verification-guided development_, or μVGD for short.[^1]
+I've been playing around with an approach I call _micro verification-guided development_, or μVGD for short.[^1]
 At a high level, it's a lot like [test-driven development](https://en.wikipedia.org/wiki/Test-driven_development).
-You have some feature to build or change to make, you say what it means for the new code to be correct, and then you build the code accordingly.
+You have some feature to build or change to make, you decide what it means for the new code to be correct, and then you build the code accordingly.
 In μVGD, you do the same thing, but now the "what it means for the code to be correct" is **machine-checked proofs** rather than unit tests.
 Proofs can give much higher confidence than test cases, since they can prove all cases at once; with testing, you can always miss a case and get it wrong.
 And proofs also avoid test bloat, since you don't need one test for each interesting case in the code.
@@ -26,21 +27,21 @@ If you just want to try this out, hand this skill to your AI agent of choice.
   <a href="/skills/micro-vgd/SKILL.md" download>Download the Skill</a>
 </div>
 
-This skill is a first draft, and I can't promise it will work with every model, harness, and codebase, but the core ideas are sound.
+This skill is a first draft, and I can't promise it will work with every model, harness, and codebase, but I think it's heading in the right direction.
 Here's how it works at a high level.
 
 1. **Identify some change you want to make in your codebase.**
-   This works best for algorithmic changes and changes to business logic, so I recommend starting there.
+   The approach works best for algorithmic changes and changes to business logic, so I recommend starting there.
 
 2. **Invoke the `/micro-vgd` skill.**
-   This will do the following:
+   It has the following steps:
    - The agent will decide on a set of correctness criteria for your change, just like in TDD. It will present these criteria to you in natural language, but under the hood it is writing them in the [Lean](https://lean-lang.org/) programming language.[^2]
    - Once you have okayed the correctness criteria, the agent will go and build two things: (1) code to implement the change you care about, and (2) a mathematical proof that your correctness criteria hold for that code. This code will also be written in Lean.
    - Next, it will transliterate that validated code into your language of choice and put it in your project, along with a comment that points to the bit of Lean code that it mirrors.
    - Finally, the agent will check its transliteration work by running a one-time battery of tests to validate that the code it wrote in Lean agrees with the code in your language of choice.
 
 3. **Profit.**
-   At the end, you'll have the change to your codebase, as well as some Lean files that capture your correctness criteria and validate the correctness of the change.
+   At the end, you'll have the change to your codebase as well as some Lean files that capture your correctness criteria and validate the correctness of the change.
 
 ## Examples
 
@@ -138,7 +139,11 @@ Of course, there are also some limitations:
 ## Go Try It!
 
 Really! Like right now! Or maybe tomorrow.
-I think 2027 is the year that mainstream codebases will start to have correctness proofs like these, and I think that's very exciting.
+I think 2027 is the year that mainstream code will start to have correctness proofs like these, and that's very exciting.
+If you try the skill, feel free to get in touch about how it went.
+
+Also, as I mentioned at the end of my previous post, I'm working on a [university course](https://harrisongoldste.in/cse410-spring-2027-website/) that will teach students all about μVGD, VGD, and a wide variety of other tools and techniques for building trustworthy code with AI.
+Watch this space if you want to know more.
 
 [^1]: This is named after [verification-guided development](https://dl.acm.org/doi/10.1145/3663529.3663854), which I also highly recommend, but it's more of a commitment. μVGD is much lighter-weight.
 [^2]: You might have heard of Lean because it's a great system for verifying mathematical theorems, but it works great for code too.
